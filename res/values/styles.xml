@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 使用系统自带 Material Light 主题，无第三方依赖，保证构建与启动速度 -->
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#1B5E4A</item>
+        <item name="android:colorAccent">#2E8B57</item>
+        <item name="android:windowBackground">#F2F6F4</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

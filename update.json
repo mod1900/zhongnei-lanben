@@ -1,0 +1,12 @@
+{
+  "versionCode": 12,
+  "versionName": "1.1.10",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.10/zhongnei-lanben-1.1.10.apk",
+  "apkUrls": [
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.10/zhongnei-lanben-1.1.10.apk"
+  ],
+  "sha256": "0f455e6b0d9ad668ad77046eb96fab7268f8a145ac3b116900b4ee7dfd3db0a0",
+  "sizeBytes": 324417,
+  "notes": "v1.1.10 章节题库细化到具体病种：6大类/20病种，每病种可单独答题或背题，题数清晰可见。题库1677题八种题型不变，均附详细解析。",
+  "forceUpdate": false
+}
