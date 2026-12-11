@@ -1,6 +1,6 @@
 # 中内蓝本 · 中医内科学刷题
 
-![版本](https://img.shields.io/badge/version-1.1.15-green)
+![版本](https://img.shields.io/badge/version-1.1.16-green)
 ![平台](https://img.shields.io/badge/platform-Android%205.0%2B-brightgreen)
 ![体积](https://img.shields.io/badge/APK-~325KB-blue)
 ![依赖](https://img.shields.io/badge/第三方依赖-0-success)
@@ -95,12 +95,12 @@ bash build.sh
 
 ```json
 {
-  "versionCode": 13,
-  "versionName": "1.1.11",
-  "apkUrl": "https://.../zhongnei-lanben-1.1.11.apk",
+  "versionCode": 18,
+  "versionName": "1.1.16",
+  "apkUrl": "https://.../zhongnei-lanben-1.1.16.apk",
   "apkUrls": ["主源", "备用源"],
   "sha256": "APK 的 SHA-256，用于下载后校验",
-  "sizeBytes": 324417,
+  "sizeBytes": 332609,
   "notes": "更新说明文案",
   "forceUpdate": false
 }
