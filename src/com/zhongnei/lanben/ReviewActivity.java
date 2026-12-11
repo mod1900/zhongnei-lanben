@@ -124,6 +124,25 @@ public class ReviewActivity extends Activity {
         analysisCard.addView(tvAnalysis);
         page.addView(analysisCard, UI.match(this, 12));
 
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(UI.BG);
+        root.addView(scrollView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(buildBottomBar());
+
+        setContentView(root);
+        loadQuestion();
+    }
+
+    /** 底部固定操作栏：上一题/下一题位置恒定，不随题目长度变化 */
+    private LinearLayout buildBottomBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setBackgroundColor(UI.CARD);
+        bar.setElevation(UI.dp(this, 10));
+        bar.setPadding(UI.dp(this, 14), UI.dp(this, 10), UI.dp(this, 14), UI.dp(this, 12));
+
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setWeightSum(2);
@@ -143,10 +162,8 @@ public class ReviewActivity extends Activity {
             }
         });
         nav.addView(next, UI.weight(this, 1, 10));
-        page.addView(nav, UI.match(this, 18));
-
-        setContentView(scrollView);
-        loadQuestion();
+        bar.addView(nav);
+        return bar;
     }
 
     private LinearLayout buildHeader() {

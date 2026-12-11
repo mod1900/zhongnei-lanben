@@ -7,6 +7,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -49,6 +50,7 @@ public class QuizActivity extends Activity {
     private boolean answered;
 
     private TextView tvProgress, tvChapter, tvStem, tvResult, tvAnalysis, tvTypeBadge, tip;
+    private TextView tvSlotHint;
     private ScrollView scrollView;
     private ProgressBar progressBar;
     private LinearLayout optionsBox;
@@ -88,7 +90,7 @@ public class QuizActivity extends Activity {
         scrollView.setClipToPadding(false);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(UI.dp(this, 14), UI.dp(this, 12), UI.dp(this, 14), UI.dp(this, 28));
+        page.setPadding(UI.dp(this, 14), UI.dp(this, 12), UI.dp(this, 14), UI.dp(this, 18));
         scrollView.addView(page, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
@@ -154,7 +156,50 @@ public class QuizActivity extends Activity {
         analysisCard.addView(tvAnalysis);
         page.addView(analysisCard, UI.match(this, 12));
 
-        // 主观题自评
+        // 主观题自评 / 提交 / 查看参考答案 / 上下题 全部放入底部固定操作栏
+        setContentView(buildRoot());
+        loadQuestion();
+    }
+
+    /** 根布局：上方滚动内容区 + 下方固定操作栏（按键位置恒定，不随题目长度变化） */
+    private LinearLayout buildRoot() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(UI.BG);
+        root.addView(scrollView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(buildBottomBar());
+        return root;
+    }
+
+    /** 底部固定操作栏：操作槽（固定高度）+ 上一题/下一题 */
+    private LinearLayout buildBottomBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setBackgroundColor(UI.CARD);
+        bar.setElevation(UI.dp(this, 10));
+        bar.setPadding(UI.dp(this, 14), UI.dp(this, 10), UI.dp(this, 14), UI.dp(this, 12));
+
+        // 操作槽：固定高度，按键显隐时下方导航键位置也不会跳动
+        FrameLayout slot = new FrameLayout(this);
+        bar.addView(slot, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, UI.dp(this, 50)));
+        FrameLayout.LayoutParams full = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+
+        btnSubmit = UI.button(this, "提交答案", UI.ACCENT, UI.ACCENT_DEEP, Color.WHITE, 14, 16);
+        btnSubmit.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { onSubmit(); }
+        });
+        slot.addView(btnSubmit, full);
+
+        btnReveal = UI.button(this, "查看参考答案", UI.BLUE, Color.rgb(0x20, 0x58, 0x92), Color.WHITE, 14, 16);
+        btnReveal.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { revealSubjective(); }
+        });
+        btnReveal.setVisibility(View.GONE);
+        slot.addView(btnReveal, full);
+
         selfEvalBox = new LinearLayout(this);
         selfEvalBox.setOrientation(LinearLayout.HORIZONTAL);
         selfEvalBox.setWeightSum(2);
@@ -169,22 +214,16 @@ public class QuizActivity extends Activity {
         });
         selfEvalBox.addView(btnNotMastered, UI.weight(this, 1, 10));
         selfEvalBox.setVisibility(View.GONE);
-        page.addView(selfEvalBox, UI.match(this, 14));
+        slot.addView(selfEvalBox, full);
 
-        // 提交 / 查看参考答案
-        btnSubmit = UI.button(this, "提交答案", UI.ACCENT, UI.ACCENT_DEEP, Color.WHITE, 14, 16);
-        btnSubmit.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { onSubmit(); }
-        });
-        page.addView(btnSubmit, UI.match(this, 18));
-        btnReveal = UI.button(this, "查看参考答案", UI.BLUE, Color.rgb(0x20, 0x58, 0x92), Color.WHITE, 14, 16);
-        btnReveal.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { revealSubjective(); }
-        });
-        btnReveal.setVisibility(View.GONE);
-        page.addView(btnReveal, UI.match(this, 12));
+        tvSlotHint = new TextView(this);
+        tvSlotHint.setTextColor(UI.TEXT_FAINT);
+        tvSlotHint.setTextSize(13);
+        tvSlotHint.setGravity(Gravity.CENTER);
+        tvSlotHint.setVisibility(View.GONE);
+        slot.addView(tvSlotHint, full);
 
-        // 上一题 / 下一题
+        // 上一题 / 下一题（固定在操作栏第二行）
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setWeightSum(2);
@@ -204,10 +243,21 @@ public class QuizActivity extends Activity {
             public void onClick(View v) { nextQuestion(); }
         });
         nav.addView(btnNext, UI.weight(this, 1, 10));
-        page.addView(nav, UI.match(this, 14));
+        bar.addView(nav, UI.match(this, 10));
+        return bar;
+    }
 
-        setContentView(scrollView);
-        loadQuestion();
+    /** 统一控制操作槽：同一时刻只显示一个操作按键，全部隐藏时显示提示文字 */
+    private void showSlotAction(View action, String hint) {
+        btnSubmit.setVisibility(action == btnSubmit ? View.VISIBLE : View.GONE);
+        btnReveal.setVisibility(action == btnReveal ? View.VISIBLE : View.GONE);
+        selfEvalBox.setVisibility(action == selfEvalBox ? View.VISIBLE : View.GONE);
+        if (action == null && hint != null) {
+            tvSlotHint.setText(hint);
+            tvSlotHint.setVisibility(View.VISIBLE);
+        } else {
+            tvSlotHint.setVisibility(View.GONE);
+        }
     }
 
     /** 顶部栏：返回 + 进度 + 选题号 + 收藏 */
@@ -377,9 +427,7 @@ public class QuizActivity extends Activity {
         tvResult.setVisibility(View.GONE);
         tvAnalysis.setText("");
         analysisCard.setVisibility(View.GONE);
-        selfEvalBox.setVisibility(View.GONE);
-        btnSubmit.setVisibility(View.GONE);
-        btnReveal.setVisibility(View.GONE);
+        showSlotAction(null, null);
 
         if (Question.SINGLE.equals(q.type)) {
             tip.setText("请选择正确答案（单选）");
@@ -393,7 +441,7 @@ public class QuizActivity extends Activity {
         } else {
             optionsBox.setVisibility(View.GONE);
             tip.setText(Question.BLANK.equals(q.type) ? "请在心中作答，再对照参考答案" : "先自行思考作答，再对照参考答案");
-            btnReveal.setVisibility(answered ? View.GONE : View.VISIBLE);
+            if (!answered) showSlotAction(btnReveal, null);
         }
 
         if (answered) {
@@ -401,13 +449,10 @@ public class QuizActivity extends Activity {
                 revealAnswer(correctFlags[index], q);
             } else {
                 showReference(q);
-                selfEvalBox.setVisibility(View.GONE);
                 tvResult.setText(correctFlags[index] ? "✓ 已标记掌握" : "✗ 已标记未掌握（已进入错题本）");
                 tvResult.setTextColor(correctFlags[index] ? UI.CORRECT : UI.WRONG);
                 tvResult.setBackground(UI.rounded(correctFlags[index] ? UI.CORRECT_BG : UI.WRONG_BG, 14, this));
             }
-        } else if (!isObjective(q)) {
-            btnReveal.setVisibility(View.VISIBLE);
         }
         scrollView.scrollTo(0, 0);
     }
@@ -425,7 +470,7 @@ public class QuizActivity extends Activity {
                 optRows[i].setVisibility(View.GONE);
             }
         }
-        btnSubmit.setVisibility(answered ? View.GONE : View.VISIBLE);
+        showSlotAction(answered ? null : btnSubmit, null);
         // 回显已选状态
         if (!answered) {
             if (Question.SINGLE.equals(q.type) && singleSelected >= 0 && singleSelected < count) {
@@ -448,7 +493,7 @@ public class QuizActivity extends Activity {
         optTexts[1].setText("错误");
         styleOption(1, UI.CARD, UI.DIVIDER, UI.MINT, UI.PRIMARY, UI.TEXT_BODY);
         for (int i = 2; i < 5; i++) optRows[i].setVisibility(View.GONE);
-        btnSubmit.setVisibility(answered ? View.GONE : View.VISIBLE);
+        showSlotAction(answered ? null : btnSubmit, null);
         if (!answered && !judgeSelected.isEmpty()) {
             int idx = judgeSelected.equals("√") ? 0 : 1;
             styleOption(idx, UI.MINT, UI.ACCENT, UI.ACCENT, Color.WHITE, UI.PRIMARY);
@@ -532,7 +577,7 @@ public class QuizActivity extends Activity {
 
     /** 客观题判分后展示（含回看时还原用户所选） */
     private void revealAnswer(boolean correct, Question q) {
-        btnSubmit.setVisibility(View.GONE);
+        showSlotAction(null, correct ? "✓ 已作答 · 上滑查看解析" : "✗ 已作答 · 上滑查看解析");
         int count = Math.min(q.options.length, 5);
         if (Question.SINGLE.equals(q.type)) {
             for (int i = 0; i < count; i++) {
@@ -590,7 +635,6 @@ public class QuizActivity extends Activity {
     }
 
     private void showReference(Question q) {
-        btnReveal.setVisibility(View.GONE);
         StringBuilder sb = new StringBuilder();
         if (Question.BLANK.equals(q.type)) {
             sb.append("参考答案：\n");
@@ -609,7 +653,7 @@ public class QuizActivity extends Activity {
         tvResult.setText("对照参考答案，评估掌握情况");
         tvResult.setTextColor(UI.BLUE);
         tvResult.setBackground(UI.rounded(UI.BLUE_BG, 14, this));
-        if (!answered) selfEvalBox.setVisibility(View.VISIBLE);
+        showSlotAction(answered ? null : selfEvalBox, answered ? "已自评 · 上滑查看参考答案" : null);
     }
 
     /** 主观题自评 */
@@ -621,7 +665,7 @@ public class QuizActivity extends Activity {
         Question q = questions.get(index);
         Store.record(this, q.id, mastered);
         if (mastered) correctInSession++;
-        selfEvalBox.setVisibility(View.GONE);
+        showSlotAction(null, mastered ? "✓ 已标记掌握" : "✗ 已标记未掌握");
         tvResult.setText(mastered ? "✓ 已标记掌握" : "✗ 已标记未掌握（将进入错题本）");
         tvResult.setTextColor(mastered ? UI.CORRECT : UI.WRONG);
         tvResult.setBackground(UI.rounded(mastered ? UI.CORRECT_BG : UI.WRONG_BG, 14, this));
