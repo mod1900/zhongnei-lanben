@@ -1,12 +1,12 @@
 {
-  "versionCode": 16,
-  "versionName": "1.1.14",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.14/zhongnei-lanben-1.1.14.apk",
+  "versionCode": 17,
+  "versionName": "1.1.15",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.15/zhongnei-lanben-1.1.15.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.14/zhongnei-lanben-1.1.14.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.15/zhongnei-lanben-1.1.15.apk"
   ],
-  "sha256": "02b2d973d2dcffbf46fee045d765cf601e91c51ac40b4813414ce5fbce26b46a",
+  "sha256": "65a696a45da369e35a930589573fd10c84692c79ae068d31a9553c28e55db67b",
   "sizeBytes": 332609,
-  "notes": "v1.1.14 修复检查更新误判「已是最新版本」：清单请求追加时间戳穿透 CDN 缓存，并改为遍历全部源取 versionCode 最大者，不再采用第一个成功的源。题库1671题，6大类20病种八种题型，均附答案或解析。",
+  "notes": "v1.1.15 修复检查更新误判「已是最新版本」：CDN 按分支缓存且忽略时间戳参数，故改为并发请求全部更新源并取 versionCode 最大者，不再采用第一个成功的源。题库1671题，6大类20病种八种题型，均附答案或解析。",
   "forceUpdate": false
 }
