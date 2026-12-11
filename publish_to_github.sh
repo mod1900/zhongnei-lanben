@@ -50,7 +50,7 @@ echo "✔ 源码与文档已推送"
 SHA=$(sha256sum "$APK" | cut -d' ' -f1)
 SIZE=$(stat -c%s "$APK")
 DL_URL="https://github.com/$OWNER/$REPO_NAME/releases/download/v${VERSION}/zhongnei-lanben-${VERSION}.apk"
-NOTES="v${VERSION} 修复检查更新误判「已是最新版本」：清单请求追加时间戳穿透 CDN 缓存，并改为遍历全部源取 versionCode 最大者，不再采用第一个成功的源。题库1671题，6大类20病种八种题型，均附答案或解析。"
+NOTES="v${VERSION} 修复检查更新误判「已是最新版本」：CDN 按分支缓存且忽略时间戳参数，故改为并发请求全部更新源并取 versionCode 最大者，不再采用第一个成功的源。题库1671题，6大类20病种八种题型，均附答案或解析。"
 
 cat > update.json <<EOF
 {

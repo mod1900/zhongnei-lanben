@@ -56,46 +56,38 @@ public class UpdateManager {
     /**
      * 检查更新；manual=true 表示用户主动点击（会给结果提示），false 表示启动静默检查。
      *
-     * 关键设计：CDN（jsDelivr 等）对 @main 分支有较长缓存（s-maxage 12h、max-age 7d），
-     * 直接请求极易拿到旧版清单导致误判「已是最新」。因此：
-     * 1. 每个请求都追加时间戳参数，绕过 CDN 与客户端缓存；
-     * 2. 拉取全部源，取 versionCode 最大的那份清单，而不是「第一个成功即采用」。
+     * 关键设计：CDN（jsDelivr 等）按分支缓存 @main 引用，缓存期可达 12 小时～7 天，
+     * 且实测**忽略查询串**——即使追加时间戳参数仍可能返回旧版清单，
+     * 因此不能依赖「时间戳穿透」，也不能「第一个成功即采用」。本实现：
+     * 1. 并发请求全部源（互不阻塞，最慢的源不拖累整体）；
+     * 2. 取 versionCode 最大的那份清单，避免旧缓存导致误判「已是最新」。
      */
     public static void checkUpdate(final Activity activity, final boolean manual) {
         new Thread(new Runnable() {
             @Override public void run() {
+                final int n = UPDATE_JSON_URLS.length;
+                final UpdateInfo[] results = new UpdateInfo[n];
+                Thread[] workers = new Thread[n];
+
+                for (int i = 0; i < n; i++) {
+                    final int slot = i;
+                    final String base = UPDATE_JSON_URLS[i];
+                    workers[i] = new Thread(new Runnable() {
+                        @Override public void run() {
+                            results[slot] = fetchManifest(base);
+                        }
+                    });
+                    workers[i].start();
+                }
+                // 等待全部源返回（每个源自身有超时，不会无限等待）
+                for (Thread t : workers) {
+                    try { t.join(); } catch (InterruptedException ignored) { }
+                }
+
                 UpdateInfo best = null;
-
-                // 逐个清单源尝试，保留 versionCode 最大的结果
-                for (String base : UPDATE_JSON_URLS) {
-                    HttpURLConnection conn = null;
-                    try {
-                        String url = base + (base.contains("?") ? "&" : "?")
-                                + "_t=" + System.currentTimeMillis();
-                        conn = (HttpURLConnection) new URL(url).openConnection();
-                        conn.setConnectTimeout(TIMEOUT);
-                        conn.setReadTimeout(TIMEOUT);
-                        conn.setRequestMethod("GET");
-                        conn.setRequestProperty("Accept", "application/json");
-                        conn.setRequestProperty("Cache-Control", "no-cache, no-store");
-                        conn.setRequestProperty("Pragma", "no-cache");
-                        conn.setUseCaches(false);
-                        if (conn.getResponseCode() != 200) continue;
-                        InputStream in = conn.getInputStream();
-                        String text = readAll(in);
-                        in.close();
-                        if (text == null || !text.trim().startsWith("{")) continue;
-
-                        UpdateInfo info = parse(text);
-                        if (info == null) continue;
-                        if (best == null || info.versionCode > best.versionCode) best = info;
-                        // 已确认有比本机更新的版本，无需再等其余源
-                        if (best.versionCode > BuildConfig.VERSION_CODE) break;
-                    } catch (Exception e) {
-                        // 当前源不可用，尝试下一个
-                    } finally {
-                        if (conn != null) conn.disconnect();
-                    }
+                for (UpdateInfo info : results) {
+                    if (info == null) continue;
+                    if (best == null || info.versionCode > best.versionCode) best = info;
                 }
 
                 // 所有源都拿不到清单：友好降级，不阻断使用
@@ -120,6 +112,33 @@ public class UpdateManager {
                 }
             }
         }).start();
+    }
+
+    /** 拉取单个清单源并解析；任何失败都返回 null（由调用方汇总） */
+    private static UpdateInfo fetchManifest(String base) {
+        HttpURLConnection conn = null;
+        try {
+            String url = base + (base.contains("?") ? "&" : "?")
+                    + "_t=" + System.currentTimeMillis();
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(TIMEOUT);
+            conn.setReadTimeout(TIMEOUT);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("Accept", "application/json");
+            conn.setRequestProperty("Cache-Control", "no-cache, no-store");
+            conn.setRequestProperty("Pragma", "no-cache");
+            conn.setUseCaches(false);
+            if (conn.getResponseCode() != 200) return null;
+            InputStream in = conn.getInputStream();
+            String text = readAll(in);
+            in.close();
+            if (text == null || !text.trim().startsWith("{")) return null;
+            return parse(text);
+        } catch (Exception e) {
+            return null;   // 当前源不可用
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     /** 解析清单 JSON；字段缺失或非法时返回 null */

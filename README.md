@@ -1,6 +1,6 @@
 # 中内蓝本 · 中医内科学刷题
 
-![版本](https://img.shields.io/badge/version-1.1.14-green)
+![版本](https://img.shields.io/badge/version-1.1.15-green)
 ![平台](https://img.shields.io/badge/platform-Android%205.0%2B-brightgreen)
 ![体积](https://img.shields.io/badge/APK-~325KB-blue)
 ![依赖](https://img.shields.io/badge/第三方依赖-0-success)
