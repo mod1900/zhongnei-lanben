@@ -1,12 +1,12 @@
 {
-  "versionCode": 15,
-  "versionName": "1.1.13",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.13/zhongnei-lanben-1.1.13.apk",
+  "versionCode": 16,
+  "versionName": "1.1.14",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.14/zhongnei-lanben-1.1.14.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.13/zhongnei-lanben-1.1.13.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.14/zhongnei-lanben-1.1.14.apk"
   ],
-  "sha256": "77bf49a5f175b085fb51053797f33aa6d0f527b84531073f0d56087792daca79",
+  "sha256": "02b2d973d2dcffbf46fee045d765cf601e91c51ac40b4813414ce5fbce26b46a",
   "sizeBytes": 332609,
-  "notes": "v1.1.13 答题页与背题页的「提交答案 / 上一题 / 下一题」改为固定在屏幕底部的操作栏，位置恒定，不再随题目长短上下移动；题目内容区独立滚动。题库1671题，6大类20病种八种题型，均附答案或解析。",
+  "notes": "v1.1.14 修复检查更新误判「已是最新版本」：清单请求追加时间戳穿透 CDN 缓存，并改为遍历全部源取 versionCode 最大者，不再采用第一个成功的源。题库1671题，6大类20病种八种题型，均附答案或解析。",
   "forceUpdate": false
 }
