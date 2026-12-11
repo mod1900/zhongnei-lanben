@@ -1,17 +1,12 @@
 package com.zhongnei.lanben;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.AbsListView;
-import android.widget.BaseAdapter;
-import android.widget.GridView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -22,7 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/** 背题模式：直接展示答案与解析，支持八种题型、题号跳转和收藏。 */
+/**
+ * 背题模式：直接展示答案与解析，支持八种题型、题号跳转和收藏。
+ * 文本渲染要点：正文统一用 UI.body()（自动换行、不限行数、不拦截滚动手势），
+ * 保证长题干与长参考答案完整展示。
+ */
 public class ReviewActivity extends Activity {
     private static final String[] LABELS = {"A", "B", "C", "D", "E"};
 
@@ -38,7 +37,6 @@ public class ReviewActivity extends Activity {
     private final LinearLayout[] optRows = new LinearLayout[5];
     private final TextView[] optBadges = new TextView[5];
     private final TextView[] optTexts = new TextView[5];
-    private AlertDialog numberDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +56,7 @@ public class ReviewActivity extends Activity {
         scrollView = new ScrollView(this);
         scrollView.setBackgroundColor(UI.BG);
         scrollView.setFillViewport(true);
+        scrollView.setClipToPadding(false);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(UI.dp(this, 14), UI.dp(this, 12), UI.dp(this, 14), UI.dp(this, 28));
@@ -65,9 +64,9 @@ public class ReviewActivity extends Activity {
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
         page.addView(buildHeader());
-        page.addView(buildControls(), lpMatch(12));
-        page.addView(buildMetaRow(), lpMatch(12));
-        page.addView(buildStemCard(), lpMatch(8));
+        page.addView(buildControls(), UI.match(this, 12));
+        page.addView(buildMetaRow(), UI.match(this, 14));
+        page.addView(buildStemCard(), UI.match(this, 8));
 
         tip = new TextView(this);
         tip.setTextColor(UI.TEXT_FAINT);
@@ -81,42 +80,38 @@ public class ReviewActivity extends Activity {
         for (int i = 0; i < 5; i++) {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(UI.dp(this, 12), UI.dp(this, 13), UI.dp(this, 12), UI.dp(this, 13));
+            row.setGravity(Gravity.TOP);
+            row.setPadding(UI.dp(this, 12), UI.dp(this, 13), UI.dp(this, 14), UI.dp(this, 13));
             optBadges[i] = UI.circleBadge(this, LABELS[i], UI.MINT, UI.PRIMARY, 30);
             row.addView(optBadges[i]);
-            optTexts[i] = new TextView(this);
-            optTexts[i].setTextSize(15);
-            optTexts[i].setLineSpacing(UI.dp(this, 2), 1.05f);
+            optTexts[i] = UI.body(this, 15, UI.TEXT_BODY);
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1);
             tp.leftMargin = UI.dp(this, 12);
             row.addView(optTexts[i], tp);
             optRows[i] = row;
-            optionsBox.addView(row, lpMatch(8));
+            optionsBox.addView(row, UI.match(this, 8));
         }
 
+        // 答案卡片
         answerCard = new LinearLayout(this);
         answerCard.setOrientation(LinearLayout.VERTICAL);
-        answerCard.setBackground(UI.stroked(UI.CORRECT_BG, UI.CORRECT, 1, 14, this));
+        answerCard.setBackground(UI.stroked(UI.CORRECT_BG, UI.CORRECT, 1, 16, this));
         answerCard.setPadding(UI.dp(this, 16), UI.dp(this, 14), UI.dp(this, 16), UI.dp(this, 16));
         tvAnswerTitle = new TextView(this);
         tvAnswerTitle.setTextColor(UI.CORRECT);
         tvAnswerTitle.setTextSize(13);
         tvAnswerTitle.setTypeface(Typeface.DEFAULT_BOLD);
         answerCard.addView(tvAnswerTitle);
-        tvAnswer = new TextView(this);
-        tvAnswer.setTextColor(UI.TEXT_DARK);
-        tvAnswer.setTextSize(15);
-        tvAnswer.setLineSpacing(UI.dp(this, 4), 1.12f);
-        tvAnswer.setTextIsSelectable(true);
+        tvAnswer = UI.body(this, 15, UI.TEXT_DARK);
         tvAnswer.setPadding(0, UI.dp(this, 8), 0, 0);
         answerCard.addView(tvAnswer);
-        page.addView(answerCard, lpMatch(12));
+        page.addView(answerCard, UI.match(this, 14));
 
+        // 解析卡片
         analysisCard = new LinearLayout(this);
         analysisCard.setOrientation(LinearLayout.VERTICAL);
-        analysisCard.setBackground(UI.stroked(UI.GOLD_BG, UI.GOLD, 1, 14, this));
+        analysisCard.setBackground(UI.stroked(UI.GOLD_BG, UI.GOLD, 1, 16, this));
         analysisCard.setPadding(UI.dp(this, 16), UI.dp(this, 14), UI.dp(this, 16), UI.dp(this, 16));
         TextView analysisTitle = new TextView(this);
         analysisTitle.setText("详细解析");
@@ -124,35 +119,31 @@ public class ReviewActivity extends Activity {
         analysisTitle.setTextSize(13);
         analysisTitle.setTypeface(Typeface.DEFAULT_BOLD);
         analysisCard.addView(analysisTitle);
-        tvAnalysis = new TextView(this);
-        tvAnalysis.setTextColor(Color.rgb(0x4A, 0x3C, 0x20));
-        tvAnalysis.setTextSize(14);
-        tvAnalysis.setLineSpacing(UI.dp(this, 4), 1.16f);
-        tvAnalysis.setTextIsSelectable(true);
+        tvAnalysis = UI.body(this, 14.5f, Color.rgb(0x4A, 0x3C, 0x20));
         tvAnalysis.setPadding(0, UI.dp(this, 8), 0, 0);
         analysisCard.addView(tvAnalysis);
-        page.addView(analysisCard, lpMatch(10));
+        page.addView(analysisCard, UI.match(this, 12));
 
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setWeightSum(2);
-        TextView prev = UI.outlineButton(this, "← 上一题", UI.PRIMARY, 12, 15);
+        TextView prev = UI.outlineButton(this, "← 上一题", UI.PRIMARY, 14, 15);
         prev.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (index > 0) { index--; loadQuestion(); }
                 else toast("已经是第一题");
             }
         });
-        nav.addView(prev, lpWeight(1, 0));
-        TextView next = UI.button(this, "下一题 →", UI.PRIMARY, UI.PRIMARY_DARK, Color.WHITE, 12, 15);
+        nav.addView(prev, UI.weight(this, 1, 0));
+        TextView next = UI.button(this, "下一题 →", UI.PRIMARY, UI.PRIMARY_DARK, Color.WHITE, 14, 15);
         next.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (index < questions.size() - 1) { index++; loadQuestion(); }
                 else toast("已完成本组背题");
             }
         });
-        nav.addView(next, lpWeight(1, 10));
-        page.addView(nav, lpMatch(16));
+        nav.addView(next, UI.weight(this, 1, 10));
+        page.addView(nav, UI.match(this, 18));
 
         setContentView(scrollView);
         loadQuestion();
@@ -162,8 +153,8 @@ public class ReviewActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(UI.dp(this, 18), UI.dp(this, 18), UI.dp(this, 18), UI.dp(this, 18));
-        header.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 18, this));
+        header.setPadding(UI.dp(this, 18), UI.dp(this, 18), UI.dp(this, 16), UI.dp(this, 18));
+        header.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 20, this));
         header.setElevation(UI.dp(this, 3));
         header.addView(UI.circleBadge(this, "背", 0x33FFFFFF, Color.WHITE, 46));
         LinearLayout text = new LinearLayout(this);
@@ -174,7 +165,7 @@ public class ReviewActivity extends Activity {
         TextView title = new TextView(this);
         title.setText("背题模式");
         title.setTextColor(Color.WHITE);
-        title.setTextSize(21);
+        title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         text.addView(title);
         TextView sub = new TextView(this);
@@ -189,7 +180,8 @@ public class ReviewActivity extends Activity {
         back.setTextColor(Color.WHITE);
         back.setTextSize(13);
         back.setGravity(Gravity.CENTER);
-        back.setPadding(UI.dp(this, 10), UI.dp(this, 8), UI.dp(this, 2), UI.dp(this, 8));
+        back.setPadding(UI.dp(this, 12), UI.dp(this, 8), UI.dp(this, 4), UI.dp(this, 8));
+        back.setClickable(true);
         back.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });
@@ -200,27 +192,28 @@ public class ReviewActivity extends Activity {
     private LinearLayout buildControls() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        UI.styleCard(card, 14);
-        card.setPadding(UI.dp(this, 12), UI.dp(this, 10), UI.dp(this, 12), UI.dp(this, 12));
+        UI.styleCard(card, 16);
+        card.setPadding(UI.dp(this, 14), UI.dp(this, 12), UI.dp(this, 12), UI.dp(this, 14));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         tvProgress = new TextView(this);
         tvProgress.setTextColor(UI.PRIMARY);
-        tvProgress.setTextSize(14);
+        tvProgress.setTextSize(14.5f);
         tvProgress.setTypeface(Typeface.DEFAULT_BOLD);
         row.addView(tvProgress, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        TextView numbers = UI.button(this, "选题号", UI.MINT, UI.MINT_DEEP, UI.PRIMARY, 8, 12);
+        TextView numbers = UI.button(this, "选题号", UI.MINT, UI.MINT_DEEP, UI.PRIMARY, 9, 12.5f);
         numbers.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openNumberPicker(); }
         });
         row.addView(numbers);
         tvFav = new TextView(this);
-        tvFav.setTextSize(24);
+        tvFav.setTextSize(23);
         tvFav.setTextColor(UI.GOLD);
         tvFav.setGravity(Gravity.CENTER);
-        tvFav.setPadding(UI.dp(this, 10), 0, UI.dp(this, 2), 0);
+        tvFav.setPadding(UI.dp(this, 12), 0, UI.dp(this, 2), 0);
+        tvFav.setClickable(true);
         tvFav.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 Question q = questions.get(index);
@@ -235,7 +228,7 @@ public class ReviewActivity extends Activity {
         progressBar = UI.horizontalProgress(this);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, UI.dp(this, 6));
-        pp.topMargin = UI.dp(this, 10);
+        pp.topMargin = UI.dp(this, 12);
         card.addView(progressBar, pp);
         return card;
     }
@@ -244,11 +237,11 @@ public class ReviewActivity extends Activity {
         LinearLayout meta = new LinearLayout(this);
         meta.setOrientation(LinearLayout.HORIZONTAL);
         meta.setGravity(Gravity.CENTER_VERTICAL);
-        tvTypeBadge = UI.badge(this, "", UI.BLUE_BG, UI.BLUE, 11);
+        tvTypeBadge = UI.badge(this, "", UI.BLUE_BG, UI.BLUE, 11.5f);
         meta.addView(tvTypeBadge);
         tvChapter = new TextView(this);
         tvChapter.setTextColor(UI.TEXT_SUB);
-        tvChapter.setTextSize(12);
+        tvChapter.setTextSize(12.5f);
         tvChapter.setPadding(UI.dp(this, 10), 0, 0, 0);
         meta.addView(tvChapter, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -258,14 +251,11 @@ public class ReviewActivity extends Activity {
     private LinearLayout buildStemCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
-        UI.styleCard(card, 16);
+        card.setGravity(Gravity.TOP);
+        UI.styleCard(card, 18);
         card.setPadding(UI.dp(this, 16), UI.dp(this, 18), UI.dp(this, 16), UI.dp(this, 18));
-        card.addView(UI.circleBadge(this, "Q", UI.PRIMARY, Color.WHITE, 34));
-        tvStem = new TextView(this);
-        tvStem.setTextColor(UI.TEXT_DARK);
-        tvStem.setTextSize(16);
-        tvStem.setLineSpacing(UI.dp(this, 4), 1.14f);
-        tvStem.setTextIsSelectable(true);
+        card.addView(UI.circleBadge(this, "Q", UI.PRIMARY, Color.WHITE, 32));
+        tvStem = UI.body(this, 16.5f, UI.TEXT_DARK);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         sp.leftMargin = UI.dp(this, 13);
@@ -315,7 +305,7 @@ public class ReviewActivity extends Activity {
             optionsBox.setVisibility(View.VISIBLE);
             tip.setText("绿色标记为正确答案，可结合解析理解记忆");
             boolean single = Question.SINGLE.equals(q.type);
-            for (int i = 0; i < q.options.length; i++) {
+            for (int i = 0; i < q.options.length && i < 5; i++) {
                 boolean correct = single ? i == q.answer : contains(q.answers, i);
                 renderOption(i, LABELS[i], q.options[i], correct);
             }
@@ -359,9 +349,9 @@ public class ReviewActivity extends Activity {
         int bg = correct ? UI.CORRECT_BG : UI.CARD;
         int stroke = correct ? UI.CORRECT : UI.DIVIDER;
         int badgeBg = correct ? UI.CORRECT : UI.MINT;
-        int badgeFg = correct ? Color.WHITE : UI.TEXT_FAINT;
-        int textColor = correct ? UI.CORRECT : UI.TEXT_SUB;
-        optRows[i].setBackground(UI.stroked(bg, stroke, 1, 12, this));
+        int badgeFg = correct ? Color.WHITE : UI.TEXT_SUB;
+        int textColor = correct ? UI.CORRECT : UI.TEXT_BODY;
+        optRows[i].setBackground(UI.stroked(bg, stroke, 1, 14, this));
         GradientDrawable badge = new GradientDrawable();
         badge.setShape(GradientDrawable.OVAL);
         badge.setColor(badgeBg);
@@ -371,11 +361,12 @@ public class ReviewActivity extends Activity {
     }
 
     private String objectiveAnswer(Question q) {
-        StringBuilder out = new StringBuilder();
         if (Question.SINGLE.equals(q.type)) {
             return LABELS[q.answer] + ". " + q.options[q.answer];
         }
+        StringBuilder out = new StringBuilder();
         for (int a : q.answers) {
+            if (a < 0 || a >= q.options.length) continue;
             if (out.length() > 0) out.append("\n");
             out.append(LABELS[a]).append(". ").append(q.options[a]);
         }
@@ -388,62 +379,19 @@ public class ReviewActivity extends Activity {
     }
 
     private void openNumberPicker() {
-        GridView grid = new GridView(this);
-        grid.setNumColumns(5);
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
-        grid.setVerticalSpacing(UI.dp(this, 8));
-        grid.setHorizontalSpacing(UI.dp(this, 8));
-        grid.setPadding(UI.dp(this, 12), UI.dp(this, 8), UI.dp(this, 12), UI.dp(this, 12));
-        grid.setAdapter(new NumberAdapter());
-        numberDialog = new AlertDialog.Builder(this)
-                .setTitle("选择题号")
-                .setView(grid)
-                .setNegativeButton("关闭", null)
-                .show();
-    }
-
-    private class NumberAdapter extends BaseAdapter {
-        public int getCount() { return questions.size(); }
-        public Object getItem(int p) { return questions.get(p); }
-        public long getItemId(int p) { return p; }
-        public View getView(final int p, View convertView, ViewGroup parent) {
-            TextView t;
-            if (convertView instanceof TextView) {
-                t = (TextView) convertView;
-            } else {
-                t = new TextView(ReviewActivity.this);
-                t.setTextSize(14);
-                t.setTypeface(Typeface.DEFAULT_BOLD);
-                t.setGravity(Gravity.CENTER);
-                t.setLayoutParams(new AbsListView.LayoutParams(
-                        AbsListView.LayoutParams.MATCH_PARENT, UI.dp(ReviewActivity.this, 42)));
-                t.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) {
-                        index = (Integer) v.getTag();
+        Sheet.numbers(this, "选择题号", "共 " + questions.size() + " 题 · 点击直接跳转",
+                questions.size(), index, null, null, new Sheet.OnPick() {
+                    public void onPick(int which) {
+                        index = which;
                         loadQuestion();
-                        if (numberDialog != null) numberDialog.dismiss();
                     }
                 });
-            }
-            t.setTag(p);
-            t.setText(String.valueOf(p + 1));
-            boolean current = p == index;
-            t.setTextColor(current ? Color.WHITE : UI.PRIMARY);
-            t.setBackground(UI.rounded(current ? UI.PRIMARY : UI.MINT, 9, ReviewActivity.this));
-            return t;
-        }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt("index", index);
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (numberDialog != null) numberDialog.dismiss();
-        super.onDestroy();
     }
 
     private String star(int n) {
@@ -453,16 +401,4 @@ public class ReviewActivity extends Activity {
     }
 
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
-    private LinearLayout.LayoutParams lpMatch(int top) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.topMargin = UI.dp(this, top);
-        return p;
-    }
-    private LinearLayout.LayoutParams lpWeight(float weight, int leftMargin) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, weight);
-        p.leftMargin = UI.dp(this, leftMargin);
-        return p;
-    }
 }

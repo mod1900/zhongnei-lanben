@@ -1,8 +1,6 @@
 package com.zhongnei.lanben;
 
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -12,7 +10,9 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** 主界面：中内蓝本 —— 中医内科学刷题 */
 public class MainActivity extends Activity {
@@ -22,8 +22,8 @@ public class MainActivity extends Activity {
     public static final String EXTRA_DISEASE = "disease";
     public static final String MODE_CHAPTER = "chapter";
     public static final String MODE_DISEASE = "disease";  // 按具体病种练习
-    public static final String MODE_RANDOM = "random";   // 答题：全部题目随机
-    public static final String MODE_ALL    = "all";      // 背题：全部题目顺序
+    public static final String MODE_RANDOM = "random";    // 答题：全部题目随机
+    public static final String MODE_ALL    = "all";       // 背题：全部题目顺序
     public static final String MODE_WRONG  = "wrong";
     public static final String MODE_FAV    = "fav";
 
@@ -52,41 +52,41 @@ public class MainActivity extends Activity {
         ScrollView root = new ScrollView(this);
         root.setBackgroundColor(UI.BG);
         root.setFillViewport(true);
+        root.setClipToPadding(false);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(UI.dp(this, 14), UI.dp(this, 16), UI.dp(this, 14), UI.dp(this, 28));
+        page.setPadding(UI.dp(this, 14), UI.dp(this, 14), UI.dp(this, 14), UI.dp(this, 32));
         root.addView(page, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
         page.addView(buildHeader());
-        page.addView(buildStats(), lpMatch(14));
+        page.addView(buildStats(), UI.match(this, 14));
 
         // ---------- 开始练习 ----------
-        page.addView(UI.sectionTitle(this, "开始练习"), lpMatch(20));
+        page.addView(UI.sectionTitle(this, "开始练习"), UI.match(this, 22));
 
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
         row1.setWeightSum(2);
-        page.addView(row1, lpMatch(12));
-        TextView[] sub1 = new TextView[1];
-        row1.addView(featureCard("随", UI.ACCENT, "随机刷题", "全部题目 · 随机顺序", sub1,
+        page.addView(row1, UI.match(this, 12));
+        final TextView[] sub2 = new TextView[1];
+        row1.addView(featureCard("随", UI.ACCENT, "随机刷题", "全部题目 · 随机顺序", null,
                 new View.OnClickListener() {
                     public void onClick(View v) {
                         Intent i = new Intent(MainActivity.this, QuizActivity.class);
                         i.putExtra(EXTRA_MODE, MODE_RANDOM);
                         startActivity(i);
                     }
-                }), lpWeight(1));
-        TextView[] sub2 = new TextView[1];
+                }), UI.weight(this, 1, 0));
         row1.addView(featureCard("背", UI.BLUE, "背题模式", "看题看答案 · 快速记忆", sub2,
                 new View.OnClickListener() {
                     public void onClick(View v) { openReviewPicker(); }
-                }), lpWeight(1, 12));
+                }), UI.weight(this, 1, 10));
 
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
         row2.setWeightSum(2);
-        page.addView(row2, lpMatch(12));
+        page.addView(row2, UI.match(this, 10));
         final TextView[] sub3 = new TextView[1];
         row2.addView(featureCard("错", UI.WRONG, "错题本", "0 题待攻克", sub3,
                 new View.OnClickListener() {
@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
                         i.putExtra(EXTRA_MODE, MODE_WRONG);
                         startActivity(i);
                     }
-                }), lpWeight(1));
+                }), UI.weight(this, 1, 0));
         tvWrongSub = sub3[0];
         final TextView[] sub4 = new TextView[1];
         row2.addView(featureCard("藏", UI.GOLD, "我的收藏", "0 题已收藏", sub4,
@@ -111,46 +111,43 @@ public class MainActivity extends Activity {
                         i.putExtra(EXTRA_MODE, MODE_FAV);
                         startActivity(i);
                     }
-                }), lpWeight(1, 12));
+                }), UI.weight(this, 1, 10));
         tvFavSub = sub4[0];
 
         // ---------- 章节题库入口 ----------
-        page.addView(UI.sectionTitle(this, "章节题库"), lpMatch(20));
-        page.addView(buildChapterEntry(), lpMatch(12));
+        page.addView(UI.sectionTitle(this, "章节题库"), UI.match(this, 22));
+        page.addView(buildChapterEntry(), UI.match(this, 12));
 
         // ---------- 底部操作 ----------
-        TextView btnUpdate = UI.outlineButton(this, "检 查 更 新", UI.PRIMARY, 12, 14);
+        TextView btnUpdate = UI.outlineButton(this, "检 查 更 新", UI.PRIMARY, 14, 14);
         btnUpdate.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 toast("正在检查更新…");
                 UpdateManager.checkUpdate(MainActivity.this, true);
             }
         });
-        page.addView(btnUpdate, lpMatch(22));
+        page.addView(btnUpdate, UI.match(this, 24));
 
         TextView btnReset = new TextView(this);
         btnReset.setText("清空学习记录");
         btnReset.setTextColor(UI.TEXT_FAINT);
         btnReset.setTextSize(12);
         btnReset.setGravity(Gravity.CENTER);
-        btnReset.setPadding(0, UI.dp(this, 12), 0, 0);
+        btnReset.setPadding(0, UI.dp(this, 14), 0, 0);
         btnReset.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("清空学习记录")
-                        .setMessage("将清除全部答题记录、错题本与收藏，确定吗？")
-                        .setPositiveButton("清空", new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface d, int w) {
+                Sheet.confirm(MainActivity.this, "清空学习记录",
+                        "将清除全部答题记录、错题本与收藏，此操作不可恢复。",
+                        "确认清空", "取消", new Runnable() {
+                            public void run() {
                                 Store.clearAll(MainActivity.this);
                                 refreshStats();
                                 toast("学习记录已清空");
                             }
-                        })
-                        .setNegativeButton("取消", null)
-                        .show();
+                        });
             }
         });
-        page.addView(btnReset, lpMatch(2));
+        page.addView(btnReset, UI.match(this, 2));
 
         setContentView(root);
         refreshStats();
@@ -161,9 +158,9 @@ public class MainActivity extends Activity {
     private LinearLayout buildHeader() {
         LinearLayout h = new LinearLayout(this);
         h.setOrientation(LinearLayout.VERTICAL);
-        h.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 20, this));
+        h.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 22, this));
         h.setPadding(UI.dp(this, 22), UI.dp(this, 24), UI.dp(this, 22), UI.dp(this, 22));
-        h.setElevation(UI.dp(this, 4));
+        h.setElevation(UI.dp(this, 3));
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
@@ -171,7 +168,7 @@ public class MainActivity extends Activity {
         TextView name = new TextView(this);
         name.setText("中内蓝本");
         name.setTextColor(Color.WHITE);
-        name.setTextSize(28);
+        name.setTextSize(27);
         name.setTypeface(Typeface.DEFAULT_BOLD);
         top.addView(name, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -180,8 +177,8 @@ public class MainActivity extends Activity {
 
         TextView sub = new TextView(this);
         sub.setText("中医内科学 · 章节精练题库");
-        sub.setTextColor(Color.rgb(0xCF, 0xE8, 0xDA));
-        sub.setTextSize(13);
+        sub.setTextColor(Color.rgb(0xD3, 0xEC, 0xE0));
+        sub.setTextSize(13.5f);
         sub.setPadding(0, UI.dp(this, 6), 0, 0);
         h.addView(sub);
 
@@ -190,7 +187,7 @@ public class MainActivity extends Activity {
         TextView meta = new TextView(this);
         meta.setText(QuestionBank.CHAPTERS.length + " 大类 · " + dc + " 病种 · "
                 + QuestionBank.size() + " 题 · 八种题型");
-        meta.setTextColor(Color.rgb(0xB6, 0xDC, 0xC8));
+        meta.setTextColor(Color.rgb(0xBC, 0xDF, 0xCD));
         meta.setTextSize(11.5f);
         meta.setPadding(0, UI.dp(this, 12), 0, 0);
         h.addView(meta);
@@ -201,17 +198,17 @@ public class MainActivity extends Activity {
     private LinearLayout buildStats() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
-        UI.styleCard(card, 16);
+        UI.styleCard(card, 18);
         card.setPadding(UI.dp(this, 4), UI.dp(this, 16), UI.dp(this, 4), UI.dp(this, 16));
 
         tvDone = statValue(UI.PRIMARY);
         tvAccuracy = statValue(UI.ACCENT);
         tvCorrect = statValue(UI.CORRECT);
         tvAnswer = statValue(UI.BLUE);
-        card.addView(statCell("已做题", tvDone), lpWeight(1));
-        card.addView(statCell("正确率", tvAccuracy), lpWeight(1));
-        card.addView(statCell("答对", tvCorrect), lpWeight(1));
-        card.addView(statCell("作答", tvAnswer), lpWeight(1));
+        card.addView(statCell("已做题", tvDone), UI.weight(this, 1, 0));
+        card.addView(statCell("正确率", tvAccuracy), UI.weight(this, 1, 0));
+        card.addView(statCell("答对", tvCorrect), UI.weight(this, 1, 0));
+        card.addView(statCell("作答", tvAnswer), UI.weight(this, 1, 0));
         return card;
     }
 
@@ -221,6 +218,7 @@ public class MainActivity extends Activity {
         v.setTextSize(20);
         v.setTypeface(Typeface.DEFAULT_BOLD);
         v.setGravity(Gravity.CENTER);
+        v.setIncludeFontPadding(false);
         return v;
     }
 
@@ -232,9 +230,9 @@ public class MainActivity extends Activity {
         TextView l = new TextView(this);
         l.setText(label);
         l.setTextColor(UI.TEXT_FAINT);
-        l.setTextSize(11);
+        l.setTextSize(11.5f);
         l.setGravity(Gravity.CENTER);
-        l.setPadding(0, UI.dp(this, 4), 0, 0);
+        l.setPadding(0, UI.dp(this, 5), 0, 0);
         cell.addView(l);
         return cell;
     }
@@ -245,17 +243,18 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UI.dp(this, 13), UI.dp(this, 15), UI.dp(this, 10), UI.dp(this, 15));
-        card.setBackground(UI.pressable(UI.rounded(UI.CARD, 16, this), UI.rounded(UI.MINT, 16, this)));
-        card.setElevation(UI.dp(this, 2));
+        card.setPadding(UI.dp(this, 13), UI.dp(this, 16), UI.dp(this, 10), UI.dp(this, 16));
+        card.setBackground(UI.pressable(UI.rounded(UI.CARD, 18, this), UI.rounded(UI.MINT, 18, this)));
+        card.setElevation(UI.dp(this, 1.5f));
+        card.setClickable(true);
         card.setOnClickListener(click);
 
         card.addView(UI.circleBadge(this, badge, badgeColor, Color.WHITE, 42));
 
         LinearLayout text = new LinearLayout(this);
         text.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1);
         tp.leftMargin = UI.dp(this, 11);
 
         TextView t = new TextView(this);
@@ -268,8 +267,8 @@ public class MainActivity extends Activity {
         TextView s = new TextView(this);
         s.setText(subtitle);
         s.setTextColor(UI.TEXT_FAINT);
-        s.setTextSize(10.5f);
-        s.setPadding(0, UI.dp(this, 3), 0, 0);
+        s.setTextSize(11);
+        s.setPadding(0, UI.dp(this, 4), 0, 0);
         text.addView(s);
         if (outSub != null && outSub.length > 0) outSub[0] = s;
 
@@ -282,11 +281,12 @@ public class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UI.dp(this, 16), UI.dp(this, 18), UI.dp(this, 16), UI.dp(this, 18));
+        card.setPadding(UI.dp(this, 16), UI.dp(this, 19), UI.dp(this, 16), UI.dp(this, 19));
         card.setBackground(UI.pressable(
-                UI.gradient(UI.PRIMARY, UI.ACCENT, 16, this),
-                UI.gradient(UI.PRIMARY_DARK, UI.ACCENT_DEEP, 16, this)));
-        card.setElevation(UI.dp(this, 3));
+                UI.gradient(UI.PRIMARY, UI.ACCENT, 18, this),
+                UI.gradient(UI.PRIMARY_DARK, UI.ACCENT_DEEP, 18, this)));
+        card.setElevation(UI.dp(this, 2.5f));
+        card.setClickable(true);
         card.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, ChapterListActivity.class));
@@ -307,9 +307,9 @@ public class MainActivity extends Activity {
         text.addView(et);
         TextView es = new TextView(this);
         es.setText("逐病精练 · 题数与解析一目了然");
-        es.setTextColor(Color.rgb(0xCF, 0xE8, 0xDA));
-        es.setTextSize(11);
-        es.setPadding(0, UI.dp(this, 3), 0, 0);
+        es.setTextColor(Color.rgb(0xD3, 0xEC, 0xE0));
+        es.setTextSize(11.5f);
+        es.setPadding(0, UI.dp(this, 4), 0, 0);
         text.addView(es);
         card.addView(text, tp);
 
@@ -321,25 +321,26 @@ public class MainActivity extends Activity {
         return card;
     }
 
-    /** 背题范围选择 */
+    /** 背题范围选择（底部面板） */
     private void openReviewPicker() {
-        int n = QuestionBank.CHAPTERS.length;
-        // 0=全部, 1..n=大类, n+1=按病种, n+2=收藏, n+3=错题
-        final String[] names = new String[n + 4];
-        names[0] = "全部题目（" + QuestionBank.size() + " 题）";
-        for (int i = 0; i < n; i++) {
-            names[i + 1] = QuestionBank.CHAPTERS[i] + "（"
-                    + QuestionBank.chapterCount(QuestionBank.CHAPTERS[i]) + " 题）";
+        final List<Sheet.Item> items = new ArrayList<>();
+        items.add(new Sheet.Item("全", UI.PRIMARY, "全部题目", "顺序背题 · 覆盖全部题型",
+                QuestionBank.size() + " 题"));
+        for (String ch : QuestionBank.CHAPTERS) {
+            items.add(new Sheet.Item(null, 0, ch, null,
+                    QuestionBank.chapterCount(ch) + " 题"));
         }
-        names[n + 1] = "按具体病种背题";
-        names[n + 2] = "我的收藏（" + Store.getFavSet(this).size() + " 题）";
-        names[n + 3] = "错题本（" + Store.getWrongSet(this).size() + " 题）";
+        items.add(new Sheet.Item("病", UI.ACCENT, "按具体病种背题", "逐个病种突破",
+                QuestionBank.SECTIONS.length + " 大类"));
+        items.add(new Sheet.Item("藏", UI.GOLD, "我的收藏", null,
+                Store.getFavSet(this).size() + " 题"));
+        items.add(new Sheet.Item("错", UI.WRONG, "错题本", null,
+                Store.getWrongSet(this).size() + " 题"));
 
-        new AlertDialog.Builder(this)
-                .setTitle("选择背题范围")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface d, int which) {
-                        int n = QuestionBank.CHAPTERS.length;
+        final int n = QuestionBank.CHAPTERS.length;
+        Sheet.list(this, "选择背题范围", "答案与解析同步展示，可随时选题号跳转", items,
+                new Sheet.OnPick() {
+                    public void onPick(int which) {
                         if (which == n + 1) {
                             startActivity(new Intent(MainActivity.this, ChapterListActivity.class));
                             return;
@@ -357,24 +358,8 @@ public class MainActivity extends Activity {
                         }
                         startActivity(i);
                     }
-                })
-                .setNegativeButton("取消", null)
-                .show();
+                });
     }
 
-    private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
-
-    private LinearLayout.LayoutParams lpMatch(int topMargin) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        p.topMargin = UI.dp(this, topMargin);
-        return p;
-    }
-    private LinearLayout.LayoutParams lpWeight(float weight) { return lpWeight(weight, 0); }
-    private LinearLayout.LayoutParams lpWeight(float weight, int leftMargin) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, weight);
-        p.leftMargin = UI.dp(this, leftMargin);
-        return p;
-    }
+    private void toast(String s) { android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show(); }
 }

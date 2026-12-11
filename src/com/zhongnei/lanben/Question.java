@@ -42,14 +42,15 @@ public class Question {
         this.chapter = chapter;
         this.disease = disease == null ? chapter : disease;
         this.type = type;
-        this.stem = stem;
-        this.options = options == null ? new String[0] : options;
+        // 题库文本来自 PDF 提取，载入时统一清洗：合并硬折行、保留结构换行、清除不可见字符
+        this.stem = TextUtil.normalize(stem);
+        this.options = TextUtil.normalizeAll(options);
         this.answer = answer;
         this.answers = answers == null ? new int[0] : answers;
-        this.judgeAnswer = judgeAnswer == null ? "" : judgeAnswer;
-        this.blanks = blanks == null ? new String[0] : blanks;
-        this.reference = reference == null ? "" : reference;
-        this.analysis = analysis == null ? "" : analysis;
+        this.judgeAnswer = judgeAnswer == null ? "" : judgeAnswer.trim();
+        this.blanks = TextUtil.normalizeAll(blanks);
+        this.reference = TextUtil.normalize(reference);
+        this.analysis = TextUtil.normalize(analysis);
         this.difficulty = difficulty;
     }
 

@@ -50,7 +50,7 @@ echo "✔ 源码与文档已推送"
 SHA=$(sha256sum "$APK" | cut -d' ' -f1)
 SIZE=$(stat -c%s "$APK")
 DL_URL="https://github.com/$OWNER/$REPO_NAME/releases/download/v${VERSION}/zhongnei-lanben-${VERSION}.apk"
-NOTES="v${VERSION} 全面重设计主页、答题、背题和章节题库界面；修复题库索引初始化、已答题目回看、题号切换丢失选择及页面重建丢失进度等问题；查询与统计改为索引缓存。题库校准为1671题，覆盖6大类20病种和八种题型，均附答案或解析。"
+NOTES="v${VERSION} 界面全面重做：底部弹出面板替代原生对话框，统一圆角卡片与配色层次；修复题目文字展示不全——清洗题库 PDF 残留硬换行（237 处），正文改为自动换行不限行数且不再拦截滚动。题库1671题，6大类20病种八种题型，均附答案或解析。"
 
 cat > update.json <<EOF
 {

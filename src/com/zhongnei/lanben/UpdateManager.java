@@ -1,9 +1,7 @@
 package com.zhongnei.lanben;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.ProgressDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
@@ -166,19 +164,10 @@ public class UpdateManager {
     }
 
     private static void showUpdateDialog(final Activity activity, final UpdateInfo info) {
-        AlertDialog.Builder b = new AlertDialog.Builder(activity);
-        b.setTitle("发现新版本 v" + info.versionName);
-        b.setMessage(info.notes);
-        b.setCancelable(!info.forceUpdate);
-        b.setPositiveButton("立即更新", new DialogInterface.OnClickListener() {
-            @Override public void onClick(DialogInterface d, int w) {
-                downloadAndInstall(activity, info);
-            }
-        });
-        if (!info.forceUpdate) {
-            b.setNegativeButton("暂不更新", null);
-        }
-        b.show();
+        Sheet.confirm(activity, "发现新版本 v" + info.versionName, info.notes,
+                "立即更新", info.forceUpdate ? "退出应用" : "暂不更新", new Runnable() {
+                    @Override public void run() { downloadAndInstall(activity, info); }
+                });
     }
 
     @SuppressWarnings("deprecation")
