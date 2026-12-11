@@ -1,12 +1,12 @@
 {
-  "versionCode": 14,
-  "versionName": "1.1.12",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.12/zhongnei-lanben-1.1.12.apk",
+  "versionCode": 15,
+  "versionName": "1.1.13",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.13/zhongnei-lanben-1.1.13.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.12/zhongnei-lanben-1.1.12.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.13/zhongnei-lanben-1.1.13.apk"
   ],
-  "sha256": "3faa95bdb218ff4d68522d21268a6b4edea8e40f401b2cbe7eaeb59fe6380ca6",
-  "sizeBytes": 328513,
-  "notes": "v1.1.12 界面全面重做：底部弹出面板替代原生对话框，统一圆角卡片与配色层次；修复题目文字展示不全——清洗题库 PDF 残留硬换行（237 处），正文改为自动换行不限行数且不再拦截滚动。题库1671题，6大类20病种八种题型，均附答案或解析。",
+  "sha256": "77bf49a5f175b085fb51053797f33aa6d0f527b84531073f0d56087792daca79",
+  "sizeBytes": 332609,
+  "notes": "v1.1.13 答题页与背题页的「提交答案 / 上一题 / 下一题」改为固定在屏幕底部的操作栏，位置恒定，不再随题目长短上下移动；题目内容区独立滚动。题库1671题，6大类20病种八种题型，均附答案或解析。",
   "forceUpdate": false
 }
