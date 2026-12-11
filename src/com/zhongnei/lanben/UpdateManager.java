@@ -53,29 +53,45 @@ public class UpdateManager {
                 && (Build.VERSION.SDK_INT < 17 || !a.isDestroyed());
     }
 
-    /** 检查更新；manual=true 表示用户主动点击（会给结果提示），false 表示启动静默检查 */
+    /**
+     * 检查更新；manual=true 表示用户主动点击（会给结果提示），false 表示启动静默检查。
+     *
+     * 关键设计：CDN（jsDelivr 等）对 @main 分支有较长缓存（s-maxage 12h、max-age 7d），
+     * 直接请求极易拿到旧版清单导致误判「已是最新」。因此：
+     * 1. 每个请求都追加时间戳参数，绕过 CDN 与客户端缓存；
+     * 2. 拉取全部源，取 versionCode 最大的那份清单，而不是「第一个成功即采用」。
+     */
     public static void checkUpdate(final Activity activity, final boolean manual) {
         new Thread(new Runnable() {
             @Override public void run() {
-                String json = null;
-                // 逐个清单源尝试，任一返回 200 且有内容即采用
-                for (String url : UPDATE_JSON_URLS) {
+                UpdateInfo best = null;
+
+                // 逐个清单源尝试，保留 versionCode 最大的结果
+                for (String base : UPDATE_JSON_URLS) {
                     HttpURLConnection conn = null;
                     try {
+                        String url = base + (base.contains("?") ? "&" : "?")
+                                + "_t=" + System.currentTimeMillis();
                         conn = (HttpURLConnection) new URL(url).openConnection();
                         conn.setConnectTimeout(TIMEOUT);
                         conn.setReadTimeout(TIMEOUT);
                         conn.setRequestMethod("GET");
                         conn.setRequestProperty("Accept", "application/json");
+                        conn.setRequestProperty("Cache-Control", "no-cache, no-store");
+                        conn.setRequestProperty("Pragma", "no-cache");
+                        conn.setUseCaches(false);
                         if (conn.getResponseCode() != 200) continue;
                         InputStream in = conn.getInputStream();
                         String text = readAll(in);
                         in.close();
-                        if (text != null && text.trim().startsWith("{")) {
-                            json = text;
-                            break;
-                        }
-                    } catch (Exception ignored) {
+                        if (text == null || !text.trim().startsWith("{")) continue;
+
+                        UpdateInfo info = parse(text);
+                        if (info == null) continue;
+                        if (best == null || info.versionCode > best.versionCode) best = info;
+                        // 已确认有比本机更新的版本，无需再等其余源
+                        if (best.versionCode > BuildConfig.VERSION_CODE) break;
+                    } catch (Exception e) {
                         // 当前源不可用，尝试下一个
                     } finally {
                         if (conn != null) conn.disconnect();
@@ -83,52 +99,59 @@ public class UpdateManager {
                 }
 
                 // 所有源都拿不到清单：友好降级，不阻断使用
-                if (json == null) {
+                if (best == null) {
                     if (manual) toast(activity,
                             "暂时无法连接更新服务器，当前 v" + BuildConfig.VERSION_NAME + " 可正常使用");
                     return;
                 }
 
-                try {
-                    JSONObject obj = new JSONObject(json);
-                    final UpdateInfo info = new UpdateInfo();
-                    info.versionCode = obj.getInt("versionCode");
-                    info.versionName = obj.optString("versionName", "");
-                    info.apkUrl = obj.optString("apkUrl", "");
-                    info.notes = obj.optString("notes", obj.optString("changelog", "优化与修复"));
-                    info.forceUpdate = obj.optBoolean("forceUpdate", false);
-                    info.sha256 = obj.optString("sha256", null);
-                    info.sizeBytes = obj.optLong("sizeBytes", -1);
-
-                    // 汇总下载源：apkUrls 数组 + 主 apkUrl（去重，主源优先）
-                    JSONArray arr = obj.optJSONArray("apkUrls");
-                    if (arr != null) {
-                        for (int i = 0; i < arr.length(); i++) {
-                            String u = arr.optString(i, "");
-                            if (!u.isEmpty() && !info.apkUrls.contains(u)) info.apkUrls.add(u);
+                final UpdateInfo info = best;
+                if (info.versionCode > BuildConfig.VERSION_CODE) {
+                    activity.runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            if (alive(activity)) showUpdateDialog(activity, info);
                         }
-                    }
-                    if (!info.apkUrl.isEmpty() && !info.apkUrls.contains(info.apkUrl)) {
-                        info.apkUrls.add(0, info.apkUrl);
-                    }
-                    // 为 GitHub release 链接自动补充 CDN 加速源（国内可访问性更好）
-                    addMirrorSources(info);
-
-                    if (info.versionCode > BuildConfig.VERSION_CODE) {
-                        activity.runOnUiThread(new Runnable() {
-                            @Override public void run() {
-                                if (alive(activity)) showUpdateDialog(activity, info);
-                            }
-                        });
-                    } else if (manual) {
-                        toast(activity, "当前已是最新版本 v" + BuildConfig.VERSION_NAME);
-                    }
-                } catch (Exception e) {
-                    if (manual) toast(activity,
-                            "更新信息暂不可用，当前 v" + BuildConfig.VERSION_NAME + " 可正常使用");
+                    });
+                } else if (manual) {
+                    final String remote = info.versionName.isEmpty() ? "" : info.versionName;
+                    toast(activity, "当前已是最新版本 v" + BuildConfig.VERSION_NAME
+                            + (remote.isEmpty() || remote.equals(BuildConfig.VERSION_NAME)
+                                ? "" : "（服务器 v" + remote + "）"));
                 }
             }
         }).start();
+    }
+
+    /** 解析清单 JSON；字段缺失或非法时返回 null */
+    private static UpdateInfo parse(String json) {
+        try {
+            JSONObject obj = new JSONObject(json);
+            UpdateInfo info = new UpdateInfo();
+            info.versionCode = obj.getInt("versionCode");
+            info.versionName = obj.optString("versionName", "");
+            info.apkUrl = obj.optString("apkUrl", "");
+            info.notes = obj.optString("notes", obj.optString("changelog", "优化与修复"));
+            info.forceUpdate = obj.optBoolean("forceUpdate", false);
+            info.sha256 = obj.optString("sha256", null);
+            info.sizeBytes = obj.optLong("sizeBytes", -1);
+
+            // 汇总下载源：apkUrls 数组 + 主 apkUrl（去重，主源优先）
+            JSONArray arr = obj.optJSONArray("apkUrls");
+            if (arr != null) {
+                for (int i = 0; i < arr.length(); i++) {
+                    String u = arr.optString(i, "");
+                    if (!u.isEmpty() && !info.apkUrls.contains(u)) info.apkUrls.add(u);
+                }
+            }
+            if (!info.apkUrl.isEmpty() && !info.apkUrls.contains(info.apkUrl)) {
+                info.apkUrls.add(0, info.apkUrl);
+            }
+            // 为 GitHub release 链接自动补充 CDN 加速源（国内可访问性更好）
+            addMirrorSources(info);
+            return info;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** 把 github.com/release 下载链接转换为 jsDelivr / ghproxy 镜像，加到下载源列表 */
