@@ -178,15 +178,21 @@ public final class UI {
         return t;
     }
 
-    /** 正文文本（题干 / 选项 / 解析）：保证自动换行、完整展示、不截断 */
+    /**
+     * 正文文本（题干 / 选项 / 解析）：保证自动换行、完整展示、不截断。
+     *
+     * 关键点（曾导致长文本末行被裁切）：
+     *   1. 必须保留 includeFontPadding（默认 true）。若关闭，TextView 高度只按字体 ascent/descent
+     *      计算，而中文字形墨迹常超出 descent，末行下半部会被父容器裁掉，表现为"文字显示不全"。
+     *   2. 不设置 maxLines / ellipsize，保证长文本完整展示。
+     *   3. 不使用 setTextIsSelectable，避免拦截 ScrollView 的滚动手势。
+     */
     public static TextView body(Context c, float textSp, int color) {
         TextView t = new TextView(c);
         t.setTextSize(textSp);
         t.setTextColor(color);
-        t.setLineSpacing(dp(c, 5), 1.18f);
-        t.setIncludeFontPadding(false);
-        // 关键：不设置 maxLines / ellipsize，保证长文本完整展示；
-        // 不使用 setTextIsSelectable，避免拦截 ScrollView 的滚动手势。
+        t.setLineSpacing(dp(c, 4), 1.16f);
+        t.setIncludeFontPadding(true);
         t.setHorizontallyScrolling(false);
         return t;
     }
