@@ -1,7 +1,7 @@
 #!/bin/bash
 # 中内蓝本 —— 纯本地 SDK 工具链构建脚本
 # 流程：版本号更新 -> 资源编译(aapt2) -> 链接 -> Java编译(javac) -> dex(d8) -> 打包 -> 对齐(zipalign) -> 签名(apksigner)
-set -e
+set -euo pipefail
 
 PROJ="/workspace/中内蓝本"
 SDK="/opt/android-sdk"
@@ -41,6 +41,9 @@ if [ ! -f "$PROJ/res/mipmap-xxxhdpi/ic_launcher.png" ]; then
 fi
 
 echo "===== [2/8] 编译资源 (aapt2 compile) ====="
+# 清理所有可重建目录，避免旧 class / DEX 残留导致“编译失败仍出包”。
+rm -rf "$PROJ/build/res" "$PROJ/build/classes" "$PROJ/build/dex" "$PROJ/gen"
+rm -f "$PROJ/build/base.apk" "$PROJ/build/unsigned.apk" "$PROJ/build/aligned.apk"
 mkdir -p "$PROJ/build/res" "$PROJ/build/classes" "$PROJ/build/dex" "$PROJ/gen"
 RES_ZIP="$PROJ/build/res/compiled.zip"
 "$BT/aapt2" compile --dir "$PROJ/res" -o "$RES_ZIP"
@@ -60,10 +63,10 @@ echo "===== [3/8] 链接资源 + 生成 R.java (aapt2 link) ====="
 
 echo "===== [4/8] 编译 Java (javac) ====="
 find "$PROJ/src" "$PROJ/gen" -name "*.java" > "$PROJ/build/sources.txt"
-"$JAVA_HOME_DIR/bin/javac" -source 8 -target 8 \
+"$JAVA_HOME_DIR/bin/javac" -encoding UTF-8 -source 8 -target 8 \
   -classpath "$PLATFORM/android.jar" \
   -d "$PROJ/build/classes" \
-  @"$PROJ/build/sources.txt" 2>&1 | grep -v "bootstrap class path" || true
+  @"$PROJ/build/sources.txt"
 
 echo "===== [5/8] 转换 DEX (d8) ====="
 find "$PROJ/build/classes" -name "*.class" > "$PROJ/build/classes.txt"

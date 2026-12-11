@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 使用系统自带 Material Light 主题，无第三方依赖，保证构建与启动速度 -->
+    <!-- 系统 Material Light 主题，零第三方依赖；统一状态栏/导航栏配色与窗口背景 -->
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:colorPrimary">#1B5E4A</item>
-        <item name="android:colorAccent">#2E8B57</item>
-        <item name="android:windowBackground">#F2F6F4</item>
+        <item name="android:colorPrimary">#0F5D4A</item>
+        <item name="android:colorPrimaryDark">#0A4436</item>
+        <item name="android:colorAccent">#18A57C</item>
+        <item name="android:windowBackground">#F4F7F5</item>
+        <item name="android:statusBarColor">#0A4436</item>
+        <item name="android:navigationBarColor">#0A4436</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
 </resources>

@@ -1,12 +1,12 @@
 {
-  "versionCode": 12,
-  "versionName": "1.1.10",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.10/zhongnei-lanben-1.1.10.apk",
+  "versionCode": 13,
+  "versionName": "1.1.11",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.11/zhongnei-lanben-1.1.11.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.10/zhongnei-lanben-1.1.10.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.11/zhongnei-lanben-1.1.11.apk"
   ],
-  "sha256": "0f455e6b0d9ad668ad77046eb96fab7268f8a145ac3b116900b4ee7dfd3db0a0",
+  "sha256": "690fd4dd22c80b636053dffe07bc3396f05ae346ae1db7110ece6168ac41ebbf",
   "sizeBytes": 324417,
-  "notes": "v1.1.10 章节题库细化到具体病种：6大类/20病种，每病种可单独答题或背题，题数清晰可见。题库1677题八种题型不变，均附详细解析。",
+  "notes": "v1.1.11 全面重设计主页、答题、背题和章节题库界面；修复题库索引初始化、已答题目回看、题号切换丢失选择及页面重建丢失进度等问题；查询与统计改为索引缓存。题库校准为1671题，覆盖6大类20病种和八种题型，均附答案或解析。",
   "forceUpdate": false
 }

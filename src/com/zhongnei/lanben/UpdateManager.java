@@ -49,6 +49,12 @@ public class UpdateManager {
 
     private static final int TIMEOUT = 12000;
 
+    /** Activity 是否仍可安全更新 UI（销毁/ finishing 后不再回调，避免崩溃与窗口泄漏） */
+    private static boolean alive(Activity a) {
+        return a != null && !a.isFinishing()
+                && (Build.VERSION.SDK_INT < 17 || !a.isDestroyed());
+    }
+
     /** 检查更新；manual=true 表示用户主动点击（会给结果提示），false 表示启动静默检查 */
     public static void checkUpdate(final Activity activity, final boolean manual) {
         new Thread(new Runnable() {
@@ -112,7 +118,9 @@ public class UpdateManager {
 
                     if (info.versionCode > BuildConfig.VERSION_CODE) {
                         activity.runOnUiThread(new Runnable() {
-                            @Override public void run() { showUpdateDialog(activity, info); }
+                            @Override public void run() {
+                                if (alive(activity)) showUpdateDialog(activity, info);
+                            }
                         });
                     } else if (manual) {
                         toast(activity, "当前已是最新版本 v" + BuildConfig.VERSION_NAME);
@@ -189,6 +197,7 @@ public class UpdateManager {
                         downloadOne(activity, info, url, pd);
                         activity.runOnUiThread(new Runnable() {
                             @Override public void run() {
+                                if (!alive(activity)) return;
                                 pd.dismiss();
                                 installApk(activity);
                             }
@@ -200,6 +209,7 @@ public class UpdateManager {
                 }
                 activity.runOnUiThread(new Runnable() {
                     @Override public void run() {
+                        if (!alive(activity)) return;
                         pd.dismiss();
                         Toast.makeText(activity, "下载失败，请稍后重试", Toast.LENGTH_SHORT).show();
                     }
@@ -238,7 +248,9 @@ public class UpdateManager {
                     if (progress != lastProgress) {
                         lastProgress = progress;
                         activity.runOnUiThread(new Runnable() {
-                            @Override public void run() { pd.setProgress(progress); }
+                            @Override public void run() {
+                                if (alive(activity)) pd.setProgress(progress);
+                            }
                         });
                     }
                 }
@@ -303,9 +315,10 @@ public class UpdateManager {
     }
 
     private static void toast(final Activity activity, final String msg) {
+        if (!alive(activity)) return;
         activity.runOnUiThread(new Runnable() {
             @Override public void run() {
-                Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show();
+                if (alive(activity)) Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show();
             }
         });
     }

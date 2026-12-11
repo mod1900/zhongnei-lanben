@@ -27,13 +27,20 @@ public class MainActivity extends Activity {
     public static final String MODE_WRONG  = "wrong";
     public static final String MODE_FAV    = "fav";
 
-    private LinearLayout statsContainer;
+    private TextView tvDone, tvAccuracy, tvCorrect, tvAnswer;
     private TextView tvWrongSub, tvFavSub;
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (statsContainer != null) renderStats();
+        refreshStats();
+    }
+
+    private void refreshStats() {
+        if (tvDone != null) tvDone.setText(String.valueOf(Store.doneQuestionCount(this)));
+        if (tvAccuracy != null) tvAccuracy.setText(Store.accuracy(this) + "%");
+        if (tvCorrect != null) tvCorrect.setText(String.valueOf(Store.correctCount(this)));
+        if (tvAnswer != null) tvAnswer.setText(String.valueOf(Store.answerCount(this)));
         if (tvWrongSub != null) tvWrongSub.setText(Store.getWrongSet(this).size() + " 题待攻克");
         if (tvFavSub != null) tvFavSub.setText(Store.getFavSet(this).size() + " 题已收藏");
     }
@@ -41,29 +48,26 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTitle("中内蓝本");
 
         ScrollView root = new ScrollView(this);
         root.setBackgroundColor(UI.BG);
+        root.setFillViewport(true);
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(UI.dp(this, 14), UI.dp(this, 14), UI.dp(this, 14), UI.dp(this, 28));
+        page.setPadding(UI.dp(this, 14), UI.dp(this, 16), UI.dp(this, 14), UI.dp(this, 28));
         root.addView(page, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
-        page.addView(buildHeader(), lpMatch(0));
-
-        statsContainer = new LinearLayout(this);
-        statsContainer.setOrientation(LinearLayout.VERTICAL);
-        page.addView(statsContainer, lpMatch(12));
-        renderStats();
+        page.addView(buildHeader());
+        page.addView(buildStats(), lpMatch(14));
 
         // ---------- 开始练习 ----------
-        page.addView(UI.sectionTitle(this, "开始练习"), lpMatch(18));
+        page.addView(UI.sectionTitle(this, "开始练习"), lpMatch(20));
+
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
         row1.setWeightSum(2);
-        page.addView(row1, lpMatch(10));
+        page.addView(row1, lpMatch(12));
         TextView[] sub1 = new TextView[1];
         row1.addView(featureCard("随", UI.ACCENT, "随机刷题", "全部题目 · 随机顺序", sub1,
                 new View.OnClickListener() {
@@ -72,18 +76,17 @@ public class MainActivity extends Activity {
                         i.putExtra(EXTRA_MODE, MODE_RANDOM);
                         startActivity(i);
                     }
-                }), lpWeight(1, 0));
-
+                }), lpWeight(1));
         TextView[] sub2 = new TextView[1];
         row1.addView(featureCard("背", UI.BLUE, "背题模式", "看题看答案 · 快速记忆", sub2,
                 new View.OnClickListener() {
                     public void onClick(View v) { openReviewPicker(); }
-                }), lpWeight(1, 10));
+                }), lpWeight(1, 12));
 
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
         row2.setWeightSum(2);
-        page.addView(row2, lpMatch(10));
+        page.addView(row2, lpMatch(12));
         final TextView[] sub3 = new TextView[1];
         row2.addView(featureCard("错", UI.WRONG, "错题本", "0 题待攻克", sub3,
                 new View.OnClickListener() {
@@ -95,9 +98,8 @@ public class MainActivity extends Activity {
                         i.putExtra(EXTRA_MODE, MODE_WRONG);
                         startActivity(i);
                     }
-                }), lpWeight(1, 0));
+                }), lpWeight(1));
         tvWrongSub = sub3[0];
-
         final TextView[] sub4 = new TextView[1];
         row2.addView(featureCard("藏", UI.GOLD, "我的收藏", "0 题已收藏", sub4,
                 new View.OnClickListener() {
@@ -109,51 +111,12 @@ public class MainActivity extends Activity {
                         i.putExtra(EXTRA_MODE, MODE_FAV);
                         startActivity(i);
                     }
-                }), lpWeight(1, 10));
+                }), lpWeight(1, 12));
         tvFavSub = sub4[0];
 
-        // ---------- 章节题库（按大类 → 病种细化） ----------
-        page.addView(UI.sectionTitle(this, "章节题库"), lpMatch(18));
-        LinearLayout chapterEntry = new LinearLayout(this);
-        chapterEntry.setOrientation(LinearLayout.HORIZONTAL);
-        chapterEntry.setGravity(Gravity.CENTER_VERTICAL);
-        chapterEntry.setPadding(UI.dp(this, 14), UI.dp(this, 16), UI.dp(this, 14), UI.dp(this, 16));
-        chapterEntry.setBackground(UI.pressable(
-                UI.gradient(UI.PRIMARY, UI.ACCENT, 14, this),
-                UI.gradient(UI.PRIMARY_DARK, UI.ACCENT_DEEP, 14, this)));
-        chapterEntry.setClickable(true);
-        chapterEntry.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                startActivity(new Intent(MainActivity.this, ChapterListActivity.class));
-            }
-        });
-        chapterEntry.addView(UI.circleBadge(this, "章", Color.rgb(0x2E,0x8B,0x57), Color.WHITE, 40));
-        LinearLayout entryText = new LinearLayout(this);
-        entryText.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams etp = new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        etp.leftMargin = UI.dp(this, 12);
-        TextView et = new TextView(this);
-        et.setText("按病种刷题");
-        et.setTextColor(Color.WHITE);
-        et.setTextSize(16);
-        et.setTypeface(Typeface.DEFAULT_BOLD);
-        entryText.addView(et);
-        TextView es = new TextView(this);
-        int dc = 0;
-        for (String[] sec : QuestionBank.SECTIONS) dc += sec.length - 1;
-        es.setText(QuestionBank.CHAPTERS.length + " 大类 · " + dc + " 病种 · 逐病精练");
-        es.setTextColor(Color.rgb(0xCF, 0xE8, 0xDA));
-        es.setTextSize(11);
-        es.setPadding(0, UI.dp(this, 3), 0, 0);
-        entryText.addView(es);
-        chapterEntry.addView(entryText, etp);
-        TextView arrow = new TextView(this);
-        arrow.setText("›");
-        arrow.setTextColor(Color.WHITE);
-        arrow.setTextSize(24);
-        chapterEntry.addView(arrow);
-        page.addView(chapterEntry, lpMatch(0));
+        // ---------- 章节题库入口 ----------
+        page.addView(UI.sectionTitle(this, "章节题库"), lpMatch(20));
+        page.addView(buildChapterEntry(), lpMatch(12));
 
         // ---------- 底部操作 ----------
         TextView btnUpdate = UI.outlineButton(this, "检 查 更 新", UI.PRIMARY, 12, 14);
@@ -163,117 +126,137 @@ public class MainActivity extends Activity {
                 UpdateManager.checkUpdate(MainActivity.this, true);
             }
         });
-        page.addView(btnUpdate, lpMatch(20));
+        page.addView(btnUpdate, lpMatch(22));
 
         TextView btnReset = new TextView(this);
         btnReset.setText("清空学习记录");
         btnReset.setTextColor(UI.TEXT_FAINT);
         btnReset.setTextSize(12);
         btnReset.setGravity(Gravity.CENTER);
-        btnReset.setPadding(0, UI.dp(this, 10), 0, UI.dp(this, 4));
-        btnReset.setClickable(true);
+        btnReset.setPadding(0, UI.dp(this, 12), 0, 0);
         btnReset.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Store.clearAll(MainActivity.this);
-                renderStats();
-                if (tvWrongSub != null) tvWrongSub.setText("0 题待攻克");
-                if (tvFavSub != null) tvFavSub.setText("0 题已收藏");
-                toast("学习记录已清空");
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("清空学习记录")
+                        .setMessage("将清除全部答题记录、错题本与收藏，确定吗？")
+                        .setPositiveButton("清空", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) {
+                                Store.clearAll(MainActivity.this);
+                                refreshStats();
+                                toast("学习记录已清空");
+                            }
+                        })
+                        .setNegativeButton("取消", null)
+                        .show();
             }
         });
         page.addView(btnReset, lpMatch(2));
 
         setContentView(root);
+        refreshStats();
         UpdateManager.checkUpdate(this, false);
     }
 
-    /** 渐变头部横幅 */
+    /** 渐变头部横幅：品牌名 + 副标题 + 版本与题数 */
     private LinearLayout buildHeader() {
         LinearLayout h = new LinearLayout(this);
         h.setOrientation(LinearLayout.VERTICAL);
-        h.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT_DEEP, 18, this));
-        h.setPadding(UI.dp(this, 20), UI.dp(this, 22), UI.dp(this, 20), UI.dp(this, 20));
+        h.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 20, this));
+        h.setPadding(UI.dp(this, 22), UI.dp(this, 24), UI.dp(this, 22), UI.dp(this, 22));
+        h.setElevation(UI.dp(this, 4));
 
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
         TextView name = new TextView(this);
         name.setText("中内蓝本");
         name.setTextColor(Color.WHITE);
-        name.setTextSize(27);
+        name.setTextSize(28);
         name.setTypeface(Typeface.DEFAULT_BOLD);
-        h.addView(name);
+        top.addView(name, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        top.addView(UI.badge(this, "v" + BuildConfig.VERSION_NAME, 0x33FFFFFF, Color.WHITE, 12));
+        h.addView(top);
 
         TextView sub = new TextView(this);
         sub.setText("中医内科学 · 章节精练题库");
         sub.setTextColor(Color.rgb(0xCF, 0xE8, 0xDA));
         sub.setTextSize(13);
-        sub.setPadding(0, UI.dp(this, 4), 0, 0);
+        sub.setPadding(0, UI.dp(this, 6), 0, 0);
         h.addView(sub);
 
+        int dc = 0;
+        for (String[] sec : QuestionBank.SECTIONS) dc += sec.length - 1;
         TextView meta = new TextView(this);
-        meta.setText("v" + BuildConfig.VERSION_NAME + "   共 " + QuestionBank.size() + " 题 · "
-                + QuestionBank.CHAPTERS.length + " 大类 · 按病种精练");
+        meta.setText(QuestionBank.CHAPTERS.length + " 大类 · " + dc + " 病种 · "
+                + QuestionBank.size() + " 题 · 八种题型");
         meta.setTextColor(Color.rgb(0xB6, 0xDC, 0xC8));
-        meta.setTextSize(11);
+        meta.setTextSize(11.5f);
         meta.setPadding(0, UI.dp(this, 12), 0, 0);
         h.addView(meta);
         return h;
     }
 
     /** 统计卡片 */
-    private void renderStats() {
-        statsContainer.removeAllViews();
+    private LinearLayout buildStats() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setBackground(UI.rounded(UI.CARD, 14, this));
-        card.setPadding(UI.dp(this, 4), UI.dp(this, 14), UI.dp(this, 4), UI.dp(this, 14));
-        statsContainer.addView(card, lpMatch(0));
+        UI.styleCard(card, 16);
+        card.setPadding(UI.dp(this, 4), UI.dp(this, 16), UI.dp(this, 4), UI.dp(this, 16));
 
-        card.addView(statCell("已做", String.valueOf(Store.doneQuestionCount(this)), UI.PRIMARY), lpWeight(1, 0));
-        card.addView(statCell("正确率", Store.accuracy(this) + "%", UI.ACCENT), lpWeight(1, 0));
-        card.addView(statCell("答对", String.valueOf(Store.correctCount(this)), UI.CORRECT), lpWeight(1, 0));
-        card.addView(statCell("作答", String.valueOf(Store.answerCount(this)), UI.BLUE), lpWeight(1, 0));
+        tvDone = statValue(UI.PRIMARY);
+        tvAccuracy = statValue(UI.ACCENT);
+        tvCorrect = statValue(UI.CORRECT);
+        tvAnswer = statValue(UI.BLUE);
+        card.addView(statCell("已做题", tvDone), lpWeight(1));
+        card.addView(statCell("正确率", tvAccuracy), lpWeight(1));
+        card.addView(statCell("答对", tvCorrect), lpWeight(1));
+        card.addView(statCell("作答", tvAnswer), lpWeight(1));
+        return card;
     }
 
-    private LinearLayout statCell(String label, String value, int color) {
+    private TextView statValue(int color) {
+        TextView v = new TextView(this);
+        v.setTextColor(color);
+        v.setTextSize(20);
+        v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setGravity(Gravity.CENTER);
+        return v;
+    }
+
+    private LinearLayout statCell(String label, TextView value) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setGravity(Gravity.CENTER);
-        TextView v = new TextView(this);
-        v.setText(value);
-        v.setTextColor(color);
-        v.setTextSize(19);
-        v.setTypeface(Typeface.DEFAULT_BOLD);
-        v.setGravity(Gravity.CENTER);
-        cell.addView(v);
+        cell.addView(value);
         TextView l = new TextView(this);
         l.setText(label);
         l.setTextColor(UI.TEXT_FAINT);
         l.setTextSize(11);
         l.setGravity(Gravity.CENTER);
-        l.setPadding(0, UI.dp(this, 2), 0, 0);
+        l.setPadding(0, UI.dp(this, 4), 0, 0);
         cell.addView(l);
         return cell;
     }
 
-    /** 功能入口卡片：圆形徽章 + 标题 + 副标题 */
+    /** 功能入口卡片：彩色徽章 + 标题 + 副标题 */
     private LinearLayout featureCard(String badge, int badgeColor, String title, String subtitle,
                                      TextView[] outSub, View.OnClickListener click) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UI.dp(this, 12), UI.dp(this, 14), UI.dp(this, 10), UI.dp(this, 14));
-        card.setBackground(UI.pressable(
-                UI.rounded(UI.CARD, 14, this),
-                UI.rounded(UI.MINT, 14, this)));
-        card.setClickable(true);
+        card.setPadding(UI.dp(this, 13), UI.dp(this, 15), UI.dp(this, 10), UI.dp(this, 15));
+        card.setBackground(UI.pressable(UI.rounded(UI.CARD, 16, this), UI.rounded(UI.MINT, 16, this)));
+        card.setElevation(UI.dp(this, 2));
         card.setOnClickListener(click);
 
-        card.addView(UI.circleBadge(this, badge, badgeColor, Color.WHITE, 40));
+        card.addView(UI.circleBadge(this, badge, badgeColor, Color.WHITE, 42));
 
         LinearLayout text = new LinearLayout(this);
         text.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        tp.leftMargin = UI.dp(this, 10);
+        tp.leftMargin = UI.dp(this, 11);
 
         TextView t = new TextView(this);
         t.setText(title);
@@ -294,41 +277,46 @@ public class MainActivity extends Activity {
         return card;
     }
 
-    /** 章节卡片 */
-    private LinearLayout chapterCard(String chapter, int count, int no, View.OnClickListener click) {
+    /** 章节题库入口大卡 */
+    private LinearLayout buildChapterEntry() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(UI.dp(this, 12), UI.dp(this, 11), UI.dp(this, 14), UI.dp(this, 11));
+        card.setPadding(UI.dp(this, 16), UI.dp(this, 18), UI.dp(this, 16), UI.dp(this, 18));
         card.setBackground(UI.pressable(
-                UI.rounded(UI.CARD, 12, this),
-                UI.rounded(UI.MINT, 12, this)));
-        card.setClickable(true);
-        card.setOnClickListener(click);
+                UI.gradient(UI.PRIMARY, UI.ACCENT, 16, this),
+                UI.gradient(UI.PRIMARY_DARK, UI.ACCENT_DEEP, 16, this)));
+        card.setElevation(UI.dp(this, 3));
+        card.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, ChapterListActivity.class));
+            }
+        });
+        card.addView(UI.circleBadge(this, "章", 0x33FFFFFF, Color.WHITE, 44));
 
-        card.addView(UI.circleBadge(this, String.valueOf(no), UI.MINT, UI.PRIMARY, 34));
-
-        TextView name = new TextView(this);
-        name.setText(chapter);
-        name.setTextColor(UI.TEXT_DARK);
-        name.setTextSize(15);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0,
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-        np.leftMargin = UI.dp(this, 12);
-        card.addView(name, np);
-
-        TextView cnt = new TextView(this);
-        cnt.setText(count + " 题");
-        cnt.setTextColor(UI.TEXT_FAINT);
-        cnt.setTextSize(12);
-        card.addView(cnt);
+        tp.leftMargin = UI.dp(this, 13);
+        TextView et = new TextView(this);
+        et.setText("按病种刷题");
+        et.setTextColor(Color.WHITE);
+        et.setTextSize(17);
+        et.setTypeface(Typeface.DEFAULT_BOLD);
+        text.addView(et);
+        TextView es = new TextView(this);
+        es.setText("逐病精练 · 题数与解析一目了然");
+        es.setTextColor(Color.rgb(0xCF, 0xE8, 0xDA));
+        es.setTextSize(11);
+        es.setPadding(0, UI.dp(this, 3), 0, 0);
+        text.addView(es);
+        card.addView(text, tp);
 
         TextView arrow = new TextView(this);
         arrow.setText("›");
-        arrow.setTextColor(UI.TEXT_FAINT);
-        arrow.setTextSize(22);
-        arrow.setPadding(UI.dp(this, 8), 0, 0, 0);
+        arrow.setTextColor(Color.WHITE);
+        arrow.setTextSize(26);
         card.addView(arrow);
         return card;
     }
@@ -341,7 +329,7 @@ public class MainActivity extends Activity {
         names[0] = "全部题目（" + QuestionBank.size() + " 题）";
         for (int i = 0; i < n; i++) {
             names[i + 1] = QuestionBank.CHAPTERS[i] + "（"
-                    + QuestionBank.getByChapter(QuestionBank.CHAPTERS[i]).size() + " 题）";
+                    + QuestionBank.chapterCount(QuestionBank.CHAPTERS[i]) + " 题）";
         }
         names[n + 1] = "按具体病种背题";
         names[n + 2] = "我的收藏（" + Store.getFavSet(this).size() + " 题）";
@@ -382,11 +370,11 @@ public class MainActivity extends Activity {
         p.topMargin = UI.dp(this, topMargin);
         return p;
     }
-
-    private LinearLayout.LayoutParams lpWeight(float weight, int topMargin) {
+    private LinearLayout.LayoutParams lpWeight(float weight) { return lpWeight(weight, 0); }
+    private LinearLayout.LayoutParams lpWeight(float weight, int leftMargin) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, weight);
-        p.topMargin = UI.dp(this, topMargin);
+        p.leftMargin = UI.dp(this, leftMargin);
         return p;
     }
 }
