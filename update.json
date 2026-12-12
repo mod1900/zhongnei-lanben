@@ -1,12 +1,12 @@
 {
-  "versionCode": 18,
-  "versionName": "1.1.16",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.16/zhongnei-lanben-1.1.16.apk",
+  "versionCode": 23,
+  "versionName": "1.1.21",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.21/zhongnei-lanben-1.1.21.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.16/zhongnei-lanben-1.1.16.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.21/zhongnei-lanben-1.1.21.apk"
   ],
-  "sha256": "05a4f49a0ad1897765e37236acd97a2bed8760f978a837e30bcccd4d2d1f92ed",
-  "sizeBytes": 332609,
-  "notes": "v1.1.16 修复题目文字末行被裁切：正文 TextView 原先关闭 includeFontPadding，中文字形墨迹超出字体 descent，导致最后一行下半部被容器裁掉，现已恢复。同时补全 40 道判断题解析（原显示“本题未提供额外解析”），并修正一处题干引号不配对。题库1671题，6大类20病种八种题型。",
+  "sha256": "1b052069621c5120fd27582aa949e0b77a3e7006a82fa06dbb049e7dcde60591",
+  "sizeBytes": 340801,
+  "notes": "v1.1.21 性能优化：题库文本清洗增加快速路径（97.3% 文本零开销）；题型判定改为构造期常量，替换运行时字符串比较；多选判分改用位掩码（实测快 27 倍）；题库新增按题号 O(1) 索引；选项样式 Drawable 缓存；启动静默更新检查增加 6 小时间隔与延迟，避开首帧渲染；题库预热移至后台线程。新增首次启动的用户协议与免责声明。题库 1671 题，6 大类 20 病种八种题型。",
   "forceUpdate": false
 }
