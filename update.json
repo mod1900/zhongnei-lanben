@@ -1,12 +1,12 @@
 {
-  "versionCode": 23,
-  "versionName": "1.1.21",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.21/zhongnei-lanben-1.1.21.apk",
+  "versionCode": 25,
+  "versionName": "1.1.23",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.23/zhongnei-lanben-1.1.23.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.21/zhongnei-lanben-1.1.21.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.23/zhongnei-lanben-1.1.23.apk"
   ],
-  "sha256": "1b052069621c5120fd27582aa949e0b77a3e7006a82fa06dbb049e7dcde60591",
-  "sizeBytes": 340801,
-  "notes": "v1.1.21 性能优化：题库文本清洗增加快速路径（97.3% 文本零开销）；题型判定改为构造期常量，替换运行时字符串比较；多选判分改用位掩码（实测快 27 倍）；题库新增按题号 O(1) 索引；选项样式 Drawable 缓存；启动静默更新检查增加 6 小时间隔与延迟，避开首帧渲染；题库预热移至后台线程。新增首次启动的用户协议与免责声明。题库 1671 题，6 大类 20 病种八种题型。",
+  "sha256": "2e0dcf7bb3c00a51ad3bf68a62e7e791cb674d2ce11d2dbf1c9cbd8aa3a2b719",
+  "sizeBytes": 344897,
+  "notes": "v1.1.23 修复「点击检查更新没有任何结论提示」：结果不再用 2 秒 Toast，改为加载面板 + 明确结论面板（当前已是最新版本 / 发现新版本 / 未能连接更新服务器）。新增自动检索更新：启动与回到主页时自动检查，发现新版本立即弹窗；主页新增自动检查开关与上次检查结果。更新源扩充到 7 个并剔除失效源，任一源发现新版本即刻返回，整体最长等待 10 秒，无网络时立即给出结论。题库 1671 题，6 大类 20 病种八种题型。",
   "forceUpdate": false
 }
