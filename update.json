@@ -1,12 +1,12 @@
 {
-  "versionCode": 26,
-  "versionName": "1.1.24",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.24/zhongnei-lanben-1.1.24.apk",
+  "versionCode": 27,
+  "versionName": "1.1.25",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.25/zhongnei-lanben-1.1.25.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.24/zhongnei-lanben-1.1.24.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.25/zhongnei-lanben-1.1.25.apk"
   ],
-  "sha256": "bfec6d3755400b91b1898e4e0f17dfd95284e7c847405cbe65d08f241fe74a6b",
+  "sha256": "b04f9e0d6fc5fdc9c584b28fd6013a5314b496c72bbb5c8a8f51f9b46e58ec2f",
   "sizeBytes": 348993,
-  "notes": "v1.1.24 修复选项状态串扰：不再跨选项共享可变状态背景，单选始终只高亮一个答案；按下反馈与选中样式分离，提交后禁用选项。新增导航防连点；背题页保存题目 ID 顺序；修正文本高度内边距重复计算；题号网格支持视图复用；更新下载改为单任务、临时文件校验后替换，并修复退出页面时进度面板未关闭的问题。题库 1671 题，6 大类 20 病种八种题型。",
+  "notes": "v1.1.25 选题号面板新增题型显示：每个题号格内同时显示题号与题型，完整覆盖单选、多选、判断、填空、名词解释、简答、问答、病案分析八种题型；答题模式与背题模式均已支持，并保留当前题、答对、答错、未答配色及题号格视图回收。题库 1671 题，6 大类 20 病种八种题型。",
   "forceUpdate": false
 }
