@@ -1,6 +1,6 @@
 # 中内蓝本 · 中医内科学刷题
 
-![版本](https://img.shields.io/badge/version-1.1.32-green)
+![版本](https://img.shields.io/badge/version-1.1.33-green)
 ![平台](https://img.shields.io/badge/platform-Android%205.0%2B-brightgreen)
 ![体积](https://img.shields.io/badge/APK-~825KB-blue)
 ![依赖](https://img.shields.io/badge/第三方依赖-0-success)
@@ -30,6 +30,7 @@
 | **进度记忆** | 学习数据本地持久化，退出重进不丢失 |
 
 > v1.1.32 已按用户提供的教学范围逐题核对，并修正三处内容问题；详见 [题库范围与内容核验](CONTENT_AUDIT.md)。公开文档不包含班级或其他排课身份信息。
+> v1.1.33 修复更新误判：此前更新检测把当前版本写死，导致已是最新版本仍弹出“发现新版本”。现统一读取当前版本号，只有远端版本号严格更高才提示更新，相同版本显示“当前已是最新版本”。
 
 ## 🛠 技术栈
 
@@ -41,7 +42,7 @@
 - **文件共享**：原生 ContentProvider（向系统安装器分享 APK，Android 7.0+ 兼容）
 - **构建**：本地 SDK 工具链（aapt2 + javac + d8 + zipalign + apksigner），完全离线可复现
 
-> 之所以选择零依赖原生方案：体积小（含完整详细解析的 v1.1.31 APK 约 825 KB）、启动快、构建稳定，不依赖任何远程 Maven 仓库，避免构建卡顿。
+> 之所以选择零依赖原生方案：体积小（含完整详细解析的 APK 约 825 KB）、启动快、构建稳定，不依赖任何远程 Maven 仓库，避免构建卡顿。
 
 ## 🚀 构建方法
 
@@ -105,12 +106,12 @@ INCREMENT_VERSION=1 bash build.sh
 
 ## 🔢 版本号规范
 
-每次构建**强制递增版本号**（`version.properties`）：
+版本号记录在 `version.properties`，默认构建**保持固定版本**，只有显式执行 `INCREMENT_VERSION=1 bash build.sh` 才递增：
 
-- `versionCode` 每次构建 +1（用于更新比对）；
-- `versionName` 补丁号每次构建 +1（用于展示）。
+- `versionCode` 每次发布 +1（用于更新比对）；
+- `versionName` 补丁号每次发布 +1（用于展示）。
 
-构建脚本会自动回写配置并同步到 `AndroidManifest.xml` 与 `BuildConfig.java`，无需手动修改。
+递增时脚本会自动回写配置并同步到 `AndroidManifest.xml` 与 `BuildConfig.java`，无需手动修改。应用内所有版本号展示与更新比较均读取 `BuildConfig`，不要在代码中写死版本号；`UpdateCheckTest` 会对这一点做回归检查。
 
 ## 📁 项目结构
 
@@ -130,6 +131,7 @@ zhongnei-lanben/
 │   ├── Store.java               # 学习数据存储
 │   ├── UpdateInfo.java          # 更新信息模型
 │   ├── UpdateManager.java       # 检查 / 下载 / 校验 / 安装
+│   ├── VersionCheck.java        # 版本比较（纯 Java，可单元测试）
 │   ├── UpdateFileProvider.java  # 原生文件共享 Provider
 │   └── BuildConfig.java         # 构建配置（版本号注入）
 ├── res/                         # 资源（图标由脚本生成）
@@ -148,8 +150,8 @@ zhongnei-lanben/
 ## 📦 发布流程
 
 1. 修改代码 / 题库后运行回归测试，再用 `bash build.sh` 构建当前版本；准备下一补丁版时使用 `INCREMENT_VERSION=1 bash build.sh`；
-2. 将新 APK 上传到 GitHub Release（tag 与版本号一致）；
-3. 更新 `update.json` 的 `versionCode / versionName / apkUrl / sha256 / sizeBytes / notes`；
+2. 先推送源码，再将新 APK 上传到 GitHub Release（tag 与版本号一致）；
+3. **确认 Release 中的 APK 能正常下载、且 SHA-256 与本地一致后**，再更新 `update.json` 的 `versionCode / versionName / apkUrl / sha256 / sizeBytes / notes`；
 4. 推送后，旧版本用户即可收到应用内更新提示。
 
 ## 📄 License

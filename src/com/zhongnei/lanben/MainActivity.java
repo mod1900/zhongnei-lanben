@@ -401,7 +401,7 @@ public class MainActivity extends Activity {
         fitTextViewBody.setText("中内蓝本");
         fitTextViewBody.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout2.addView(fitTextViewBody, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayout2.addView(UI.badge(this, "v1.1.31", 872415231, -1, 12.0f));
+        linearLayout2.addView(UI.badge(this, "v" + BuildConfig.VERSION_NAME, 872415231, -1, 12.0f));
         linearLayout.addView(linearLayout2);
         FitTextView fitTextViewBody2 = UI.body(this, 13.5f, Color.rgb(211, 236, 224));
         fitTextViewBody2.setText("中医内科学 · 章节精练题库");

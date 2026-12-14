@@ -71,7 +71,7 @@ public class AgreementActivity extends Activity {
         linearLayout2.addView(buildCard("三、免责声明", new String[]{"本应用仅作学习交流用途，不对题库内容的准确性、完整性作任何明示或暗示的保证。", "因使用本应用内容而产生的任何学业后果（包括但不限于考试成绩不理想、挂科），由使用者自行承担，本应用及制作者不承担相关责任。", "如发现内容有误或涉及侵权，请及时联系制作者处理。"}), UI.match(this, BOTTOM_TOLERANCE_DP));
         linearLayout2.addView(buildCard("四、隐私说明", new String[]{"本应用不收集、不上传任何个人信息。", "答题记录、错题本与收藏仅保存在本机，不会同步至任何服务器。", "应用内更新检查会联网获取版本信息，不涉及个人数据。"}), UI.match(this, BOTTOM_TOLERANCE_DP));
         FitTextView fitTextViewBody = UI.body(this, 11.5f, UI.TEXT_FAINT);
-        fitTextViewBody.setText("协议版本 v1 · 中内蓝本 v1.1.31");
+        fitTextViewBody.setText("协议版本 v1 · 中内蓝本 v" + BuildConfig.VERSION_NAME);
         fitTextViewBody.setGravity(17);
         fitTextViewBody.setPadding(0, dp(16.0f), 0, 0);
         linearLayout2.addView(fitTextViewBody);

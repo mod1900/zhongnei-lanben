@@ -141,6 +141,11 @@ public final class UpdateManager {
         prefs(context).edit().putInt(KEY_IGNORED_CODE, i).apply();
     }
 
+    /** 以本地版本号为准：只有远端版本号严格更高才视为有新版本。 */
+    public static int statusFor(int localVersionCode, int remoteVersionCode) {
+        return VersionCheck.statusFor(localVersionCode, remoteVersionCode);
+    }
+
     public static String statusLine(Context context) {
         long jLastCheckTime = lastCheckTime(context);
         if (jLastCheckTime <= 0) {
@@ -177,11 +182,11 @@ public final class UpdateManager {
                     @Override
                     public void run() {
                         int i;
-                        UpdateInfo updateInfoFetchBest = UpdateManager.fetchBest(33);
+                        UpdateInfo updateInfoFetchBest = UpdateManager.fetchBest(BuildConfig.VERSION_CODE);
                         if (updateInfoFetchBest == null) {
                             i = 3;
                         } else {
-                            i = updateInfoFetchBest.versionCode > 33 ? 2 : 1;
+                            i = statusFor(BuildConfig.VERSION_CODE, updateInfoFetchBest.versionCode);
                         }
                         UpdateManager.finishCheck(activity, i, updateInfoFetchBest);
                     }
@@ -345,7 +350,8 @@ public final class UpdateManager {
         switch (i) {
             case 1:
                 String strLastRemoteName = updateInfo == null ? lastRemoteName(activity) : updateInfo.versionName;
-                StringBuilder sbAppend = new StringBuilder().append("当前版本 v1.1.31（版本号 33）\n");
+                StringBuilder sbAppend = new StringBuilder().append("当前版本 v").append(BuildConfig.VERSION_NAME)
+                        .append("（版本号 ").append(BuildConfig.VERSION_CODE).append("）\n");
                 if (strLastRemoteName == null || strLastRemoteName.isEmpty() || strLastRemoteName.equals(BuildConfig.VERSION_NAME)) {
                     str = "服务器上也没有更新的版本，无需更新。";
                 } else {
@@ -357,7 +363,7 @@ public final class UpdateManager {
                 showUpdateDialog(activity, updateInfo);
                 break;
             default:
-                Sheet.info(activity, "未能连接更新服务器", "已尝试多个更新源，但都没有成功。\n可能原因：当前无网络连接，或所处网络无法访问更新服务器。\n\n当前版本 v1.1.31 可正常使用，不影响刷题。", "知道了");
+                Sheet.info(activity, "未能连接更新服务器", "已尝试多个更新源，但都没有成功。\n可能原因：当前无网络连接，或所处网络无法访问更新服务器。\n\n当前版本 v" + BuildConfig.VERSION_NAME + " 可正常使用，不影响刷题。", "知道了");
                 break;
         }
     }
