@@ -1,12 +1,12 @@
 {
-  "versionCode": 31,
-  "versionName": "1.1.29",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.29/zhongnei-lanben-1.1.29.apk",
+  "versionCode": 32,
+  "versionName": "1.1.30",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.30/zhongnei-lanben-1.1.30.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.29/zhongnei-lanben-1.1.29.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.30/zhongnei-lanben-1.1.30.apk"
   ],
-  "sha256": "c496a4d8fe0213de08214fb9f93687ae6480f35148bf81c7f7127160784f3586",
-  "sizeBytes": 357185,
-  "notes": "v1.1.29 UI 升级为液态玻璃风格：采用浅灰网格背景、半透明玻璃卡片、双层高光描边、顶部镜面光、柔和投影和深色烟熏玻璃头部；主页、章节、答题、背题、协议、底部面板与固定操作栏全部统一。性能方面不使用实时模糊或逐帧动画，玻璃图层使用静态渐变与 ConstantState 缓存，网格背景使用 48dp 小位图平铺。题库、题型、续答与更新功能保持不变。题库 1671 题，6 大类 20 病种八种题型。",
+  "sha256": "fc4cfb680b9202c84e7f811d5556b1c82eb9050e4bc4ddfdbad8bd66c60676d8",
+  "sizeBytes": 353089,
+  "notes": "v1.1.30 还原 v1.1.28 的经典墨绿 UI：撤销 v1.1.29 的液态玻璃视觉改造，主题配色、卡片、按钮、头部、底部面板和全部页面恢复为上一版界面。按题型刷题、继续上次答题、题号题型显示、选题号配色与自动更新等已有功能全部保留。题库 1671 题，6 大类 20 病种八种题型。",
   "forceUpdate": false
 }
