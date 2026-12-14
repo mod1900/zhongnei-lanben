@@ -1,0 +1,176 @@
+package com.zhongnei.lanben;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.HashSet;
+import java.util.Set;
+
+public final class Store {
+    public static final int AGREEMENT_VERSION = 1;
+    private static final String PREF = "zhongnei_lanben_data";
+    private static final String PREF_LEGAL = "zhongnei_lanben_legal";
+    private static Set<String> doneCache;
+    private static Set<String> favCache;
+    private static SharedPreferences sp;
+    private static Set<String> wrongCache;
+    private static final String[] KEY_CACHE = new String[2048];
+    private static int correctCountCache = -1;
+    private static int answerCountCache = -1;
+
+    private static SharedPreferences get(Context context) {
+        if (sp == null) {
+            sp = context.getApplicationContext().getSharedPreferences(PREF, 0);
+        }
+        return sp;
+    }
+
+    private static SharedPreferences legal(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREF_LEGAL, 0);
+    }
+
+    public static boolean hasAgreed(Context context) {
+        return legal(context).getInt("agreed_version", 0) >= 1;
+    }
+
+    public static void setAgreed(Context context) {
+        legal(context).edit().putInt("agreed_version", 1).apply();
+    }
+
+    private static String key(int i) {
+        if (i >= 0) {
+            String[] strArr = KEY_CACHE;
+            if (i < strArr.length) {
+                String str = strArr[i];
+                if (str == null) {
+                    String strValueOf = String.valueOf(i);
+                    strArr[i] = strValueOf;
+                    return strValueOf;
+                }
+                return str;
+            }
+        }
+        return String.valueOf(i);
+    }
+
+    private static Set<String> favSet(Context context) {
+        if (favCache == null) {
+            favCache = new HashSet(get(context).getStringSet("fav_set", new HashSet()));
+        }
+        return favCache;
+    }
+
+    private static Set<String> wrongSet(Context context) {
+        if (wrongCache == null) {
+            wrongCache = new HashSet(get(context).getStringSet("wrong_set", new HashSet()));
+        }
+        return wrongCache;
+    }
+
+    private static Set<String> doneSet(Context context) {
+        if (doneCache == null) {
+            doneCache = new HashSet(get(context).getStringSet("done_set", new HashSet()));
+        }
+        return doneCache;
+    }
+
+    public static void record(Context context, int i, boolean z) {
+        SharedPreferences.Editor editorEdit = get(context).edit();
+        String strKey = key(i);
+        Set<String> setDoneSet = doneSet(context);
+        if (setDoneSet.add(strKey)) {
+            editorEdit.putStringSet("done_set", setDoneSet);
+            editorEdit.putBoolean("done_" + i, true);
+        }
+        Set<String> setWrongSet = wrongSet(context);
+        if (z) {
+            editorEdit.putBoolean("wrong_" + i, false);
+            if (setWrongSet.remove(strKey)) {
+                editorEdit.putStringSet("wrong_set", setWrongSet);
+            }
+            int iCorrectCount = correctCount(context) + 1;
+            correctCountCache = iCorrectCount;
+            editorEdit.putInt("correct_count", iCorrectCount);
+        } else {
+            editorEdit.putBoolean("wrong_" + i, true);
+            if (setWrongSet.add(strKey)) {
+                editorEdit.putStringSet("wrong_set", setWrongSet);
+            }
+        }
+        int iAnswerCount = answerCount(context) + 1;
+        answerCountCache = iAnswerCount;
+        editorEdit.putInt("answer_count", iAnswerCount);
+        editorEdit.apply();
+    }
+
+    public static boolean isWrong(Context context, int i) {
+        return wrongSet(context).contains(key(i));
+    }
+
+    public static boolean isDone(Context context, int i) {
+        return doneSet(context).contains(key(i));
+    }
+
+    public static void toggleFav(Context context, int i) {
+        Set<String> setFavSet = favSet(context);
+        String strKey = key(i);
+        if (!setFavSet.remove(strKey)) {
+            setFavSet.add(strKey);
+        }
+        get(context).edit().putStringSet("fav_set", setFavSet).apply();
+    }
+
+    public static boolean isFav(Context context, int i) {
+        return favSet(context).contains(key(i));
+    }
+
+    public static Set<String> getWrongSet(Context context) {
+        return new HashSet(wrongSet(context));
+    }
+
+    public static Set<String> getFavSet(Context context) {
+        return new HashSet(favSet(context));
+    }
+
+    public static int wrongCount(Context context) {
+        return wrongSet(context).size();
+    }
+
+    public static int favCount(Context context) {
+        return favSet(context).size();
+    }
+
+    public static int correctCount(Context context) {
+        if (correctCountCache < 0) {
+            correctCountCache = get(context).getInt("correct_count", 0);
+        }
+        return correctCountCache;
+    }
+
+    public static int answerCount(Context context) {
+        if (answerCountCache < 0) {
+            answerCountCache = get(context).getInt("answer_count", 0);
+        }
+        return answerCountCache;
+    }
+
+    public static int accuracy(Context context) {
+        int iAnswerCount = answerCount(context);
+        if (iAnswerCount == 0) {
+            return 0;
+        }
+        return Math.round((correctCount(context) * 100.0f) / iAnswerCount);
+    }
+
+    public static int doneQuestionCount(Context context) {
+        return doneSet(context).size();
+    }
+
+    public static void clearAll(Context context) {
+        get(context).edit().clear().apply();
+        favCache = null;
+        wrongCache = null;
+        doneCache = null;
+        correctCountCache = -1;
+        answerCountCache = -1;
+    }
+}

@@ -1,0 +1,24 @@
+# 构建产物
+/build/
+/gen/
+
+# 签名证书（切勿提交到仓库）
+*.jks
+*.keystore
+
+# 本地配置（SDK 路径等）
+local.properties
+
+# 本地教学资料与审计输入（不得公开）
+/audit-input/
+/*.xlsx
+/*.xls
+/*.pdf
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db
