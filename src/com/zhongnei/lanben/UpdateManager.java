@@ -40,6 +40,7 @@ public final class UpdateManager {
     private static final String KEY_LAST_CHECK = "last_check";
     private static final String KEY_LAST_STATUS = "last_status";
     private static final String KEY_REMOTE_NAME = "remote_name";
+    private static final String KEY_REMOTE_CODE = "remote_code";
     private static final long OVERALL_TIMEOUT_MS = 10000;
     private static final String PREF_UPDATE = "zhongnei_lanben_update";
     private static final int READ_TIMEOUT = 8000;
@@ -152,7 +153,13 @@ public final class UpdateManager {
             return isAutoEnabled(context) ? "自动检查更新：已开启" : "自动检查更新：已关闭";
         }
         String strRelativeTime = relativeTime(jLastCheckTime);
-        switch (lastStatus(context)) {
+        // 状态按“本地版本号 vs 上次查到的远端版本号”实时重算：
+        // 升级后即使还没重新检查，也不会继续显示“发现新版本”。
+        int iStatus = lastStatus(context);
+        if (iStatus == STATUS_NEW) {
+            iStatus = statusFor(BuildConfig.VERSION_CODE, prefs(context).getInt(KEY_REMOTE_CODE, 0));
+        }
+        switch (iStatus) {
             case 1:
                 return "上次检查 " + strRelativeTime + " · 当前已是最新版本 v" + BuildConfig.VERSION_NAME;
             case 2:
@@ -567,6 +574,7 @@ public final class UpdateManager {
         editorEdit.putLong(KEY_LAST_CHECK, System.currentTimeMillis());
         editorEdit.putInt(KEY_LAST_STATUS, i);
         editorEdit.putString(KEY_REMOTE_NAME, (updateInfo == null || updateInfo.versionName == null) ? "" : updateInfo.versionName);
+        editorEdit.putInt(KEY_REMOTE_CODE, updateInfo == null ? 0 : updateInfo.versionCode);
         editorEdit.apply();
     }
 

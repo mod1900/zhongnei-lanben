@@ -78,28 +78,30 @@ public final class Store {
         String strKey = key(i);
         Set<String> setDoneSet = doneSet(context);
         if (setDoneSet.add(strKey)) {
-            editorEdit.putStringSet("done_set", setDoneSet);
-            editorEdit.putBoolean("done_" + i, true);
+            editorEdit.putStringSet("done_set", copyOf(setDoneSet));
         }
         Set<String> setWrongSet = wrongSet(context);
         if (z) {
-            editorEdit.putBoolean("wrong_" + i, false);
             if (setWrongSet.remove(strKey)) {
-                editorEdit.putStringSet("wrong_set", setWrongSet);
+                editorEdit.putStringSet("wrong_set", copyOf(setWrongSet));
             }
             int iCorrectCount = correctCount(context) + 1;
             correctCountCache = iCorrectCount;
             editorEdit.putInt("correct_count", iCorrectCount);
         } else {
-            editorEdit.putBoolean("wrong_" + i, true);
             if (setWrongSet.add(strKey)) {
-                editorEdit.putStringSet("wrong_set", setWrongSet);
+                editorEdit.putStringSet("wrong_set", copyOf(setWrongSet));
             }
         }
         int iAnswerCount = answerCount(context) + 1;
         answerCountCache = iAnswerCount;
         editorEdit.putInt("answer_count", iAnswerCount);
         editorEdit.apply();
+    }
+
+    /** SharedPreferences 会持有传入集合的引用，必须交出副本，避免之后修改缓存时写入脏数据。 */
+    private static Set<String> copyOf(Set<String> set) {
+        return new HashSet(set);
     }
 
     public static boolean isWrong(Context context, int i) {
@@ -116,7 +118,7 @@ public final class Store {
         if (!setFavSet.remove(strKey)) {
             setFavSet.add(strKey);
         }
-        get(context).edit().putStringSet("fav_set", setFavSet).apply();
+        get(context).edit().putStringSet("fav_set", copyOf(setFavSet)).apply();
     }
 
     public static boolean isFav(Context context, int i) {

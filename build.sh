@@ -23,8 +23,8 @@ if [ ! -f "$PLATFORM/android.jar" ]; then
   echo "缺少 Android 平台：$PLATFORM/android.jar" >&2
   exit 1
 fi
-if [ ! -x "$JAVA_HOME_DIR/bin/javac" ]; then
-  echo "缺少 JDK javac：$JAVA_HOME_DIR/bin/javac" >&2
+if [ ! -x "$JAVA_HOME_DIR/bin/javac" ] && [ -z "${ECJ_JAR:-}" ]; then
+  echo "缺少 JDK javac：可安装 JDK，或用 ECJ_JAR=<ecj.jar 绝对路径> 指定 Eclipse 编译器" >&2
   exit 1
 fi
 
@@ -74,10 +74,23 @@ echo "===== [3/8] 链接资源并生成 R.java ====="
 
 echo "===== [4/8] 编译 Java ====="
 find "$PROJ/src" "$PROJ/gen" -name "*.java" > "$PROJ/build/sources.txt"
-"$JAVA_HOME_DIR/bin/javac" -encoding UTF-8 -source 8 -target 8 \
-  -classpath "$PLATFORM/android.jar" \
-  -d "$PROJ/build/classes" \
-  @"$PROJ/build/sources.txt"
+if [ -x "$JAVA_HOME_DIR/bin/javac" ]; then
+  "$JAVA_HOME_DIR/bin/javac" -encoding UTF-8 -source 8 -target 8 \
+    -classpath "$PLATFORM/android.jar" \
+    -d "$PROJ/build/classes" \
+    @"$PROJ/build/sources.txt"
+else
+  # 没有 JDK 的机器上退化为 ECJ（Eclipse 批量编译器），产物与 javac 等价可用。
+  if [ ! -f "${ECJ_JAR:-}" ]; then
+    echo "ECJ_JAR 指向的文件不存在：${ECJ_JAR:-}" >&2
+    exit 1
+  fi
+  echo "使用 ECJ 编译：$ECJ_JAR"
+  "$JAVA_HOME_DIR/bin/java" -jar "$ECJ_JAR" -encoding UTF-8 -source 1.8 -target 1.8 \
+    -classpath "$PLATFORM/android.jar" \
+    -d "$PROJ/build/classes" \
+    @"$PROJ/build/sources.txt"
+fi
 
 echo "===== [5/8] 转换 DEX ====="
 find "$PROJ/build/classes" -name "*.class" > "$PROJ/build/classes.txt"

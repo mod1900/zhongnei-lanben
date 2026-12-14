@@ -127,6 +127,11 @@ public final class QuizSessionStore {
         if (length == 0) {
             return;
         }
+        SharedPreferences preferences = prefs(context);
+        // 与 savePosition 一致：会话已被清除时不再回写，避免重新制造一份“未激活”的残档。
+        if (!preferences.getBoolean(KEY_ACTIVE, false) || preferences.getInt(KEY_COUNT, 0) != length) {
+            return;
+        }
         int i3 = 0;
         for (boolean z : zArr) {
             if (z) {

@@ -884,7 +884,8 @@ public class QuizActivity extends Activity {
 
     private String answerText(Question question) {
         if (question.typeCode == 0) {
-            return LABELS[question.answer];
+            int i = question.answer;
+            return (i < 0 || i >= LABELS.length) ? "—" : LABELS[i];
         }
         if (question.typeCode != 1) {
             return question.typeCode == 2 ? question.judgeAnswer : "";

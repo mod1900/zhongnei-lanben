@@ -1,6 +1,6 @@
 # 中内蓝本 · 中医内科学刷题
 
-![版本](https://img.shields.io/badge/version-1.1.33-green)
+![版本](https://img.shields.io/badge/version-1.1.34-green)
 ![平台](https://img.shields.io/badge/platform-Android%205.0%2B-brightgreen)
 ![体积](https://img.shields.io/badge/APK-~825KB-blue)
 ![依赖](https://img.shields.io/badge/第三方依赖-0-success)
@@ -31,6 +31,7 @@
 
 > v1.1.32 已按用户提供的教学范围逐题核对，并修正三处内容问题；详见 [题库范围与内容核验](CONTENT_AUDIT.md)。公开文档不包含班级或其他排课身份信息。
 > v1.1.33 修复更新误判：此前更新检测把当前版本写死，导致已是最新版本仍弹出“发现新版本”。现统一读取当前版本号，只有远端版本号严格更高才提示更新，相同版本显示“当前已是最新版本”。
+> v1.1.34 全量复检题库与源码：客观题 1319 道、主观题 342 道逐题比对原书，答案与选项零错误；修复四处代码问题——升级后首页仍显示“发现新版本”、学习记录写入可变的集合对象、会话清除后仍回写残档、极端数据下正确答案文本可能越界；同时让 `build.sh` 在没有 JDK 的机器上自动改用 ECJ 编译。
 
 ## 🛠 技术栈
 
@@ -40,7 +41,7 @@
 - **存储**：SharedPreferences（答题记录 / 错题 / 收藏 / 统计）
 - **网络**：HttpURLConnection（检查更新 / 下载 APK）
 - **文件共享**：原生 ContentProvider（向系统安装器分享 APK，Android 7.0+ 兼容）
-- **构建**：本地 SDK 工具链（aapt2 + javac + d8 + zipalign + apksigner），完全离线可复现
+- **构建**：本地 SDK 工具链（aapt2 + javac/ECJ + d8 + zipalign + apksigner），完全离线可复现
 
 > 之所以选择零依赖原生方案：体积小（含完整详细解析的 APK 约 825 KB）、启动快、构建稳定，不依赖任何远程 Maven 仓库，避免构建卡顿。
 
@@ -48,13 +49,13 @@
 
 ### 环境要求
 
-- JDK（建议 11+，本仓库在 JDK 20 验证通过）
+- JDK（建议 11+，本仓库在 JDK 20 验证通过）；若机器上只有 JRE、没有 `javac`，可用 `ECJ_JAR` 指定 Eclipse 编译器，脚本会自动切换
 - Android SDK：`platforms;android-34`、`build-tools;34.0.0`、`platform-tools`
 - 图标自动生成（可选）：Python 3 + Pillow + numpy
 
 ### 配置与构建
 
-默认读取 `ANDROID_SDK_ROOT`（或 `ANDROID_HOME`）、API 34 和 Build Tools 34.0.0，也可用 `ANDROID_PLATFORM`、`ANDROID_BUILD_TOOLS` 覆盖。需要 JDK（含 `javac`）和 `zip`。
+默认读取 `ANDROID_SDK_ROOT`（或 `ANDROID_HOME`）、API 34 和 Build Tools 34.0.0，也可用 `ANDROID_PLATFORM`、`ANDROID_BUILD_TOOLS` 覆盖。需要 JDK（含 `javac`，或用 `ECJ_JAR` 指定 Eclipse 编译器）和 `zip`。
 
 ```bash
 # 默认使用 version.properties 中的固定版本，不会重复递增
@@ -63,6 +64,9 @@ ANDROID_KEYSTORE=/path/to/zhongnei.jks \
 ANDROID_KEYSTORE_PASSWORD='你的密钥库密码' \
 ANDROID_KEY_PASSWORD='你的密钥密码' \
 bash build.sh
+
+# 只有 JRE、没有 javac 的机器：额外指定 ECJ（Eclipse 批量编译器）
+ANDROID_SDK_ROOT=/path/to/android-sdk ECJ_JAR=/path/to/ecj.jar bash build.sh
 
 # 仅在准备发布下一个补丁版本时显式递增
 INCREMENT_VERSION=1 bash build.sh
@@ -111,7 +115,7 @@ INCREMENT_VERSION=1 bash build.sh
 - `versionCode` 每次发布 +1（用于更新比对）；
 - `versionName` 补丁号每次发布 +1（用于展示）。
 
-递增时脚本会自动回写配置并同步到 `AndroidManifest.xml` 与 `BuildConfig.java`，无需手动修改。应用内所有版本号展示与更新比较均读取 `BuildConfig`，不要在代码中写死版本号；`UpdateCheckTest` 会对这一点做回归检查。
+递增时脚本会自动回写配置并同步到 `AndroidManifest.xml` 与 `BuildConfig.java`，无需手动修改。应用内所有版本号展示与更新比较均读取 `BuildConfig`，不要在代码中写死版本号；`UpdateCheckTest` 与 `PersistenceAuditTest` 会对这一点做回归检查。
 
 ## 📁 项目结构
 

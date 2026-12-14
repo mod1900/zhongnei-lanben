@@ -498,7 +498,11 @@ public class ReviewActivity extends Activity {
 
     private String objectiveAnswer(Question question) {
         if (question.typeCode == 0) {
-            return LABELS[question.answer] + ". " + question.options[question.answer];
+            int i = question.answer;
+            if (i < 0 || i >= question.options.length || i >= LABELS.length) {
+                return "—";
+            }
+            return LABELS[i] + ". " + question.options[i];
         }
         StringBuilder sb = new StringBuilder();
         for (int i : question.answers) {
