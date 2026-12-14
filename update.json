@@ -1,12 +1,12 @@
 {
-  "versionCode": 29,
-  "versionName": "1.1.27",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.27/zhongnei-lanben-1.1.27.apk",
+  "versionCode": 30,
+  "versionName": "1.1.28",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.28/zhongnei-lanben-1.1.28.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.27/zhongnei-lanben-1.1.27.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.28/zhongnei-lanben-1.1.28.apk"
   ],
-  "sha256": "8884ddeb6ebaac9ff50b326d85ca9704dff726764be8a40b425db1f8bc2f2e95",
+  "sha256": "8c19b3795f04fd8be0df16036936bb036fb21c84ef528daaba1f11033f9a9fd0",
   "sizeBytes": 353089,
-  "notes": "v1.1.27 新增继续上次答题：持久化保存题目顺序、当前题号、已答与对错状态、未提交选项和本次答对数；主页新增“继续上次答题”入口，显示范围、题号与已答数量。应用退出或进程被回收后仍可恢复，选项选择后立即保存；整组完成或清空学习记录时清除续答进度。全新题组使用独立会话 ID，不会误覆盖旧进度。题库 1671 题，6 大类 20 病种八种题型。",
+  "notes": "v1.1.28 新增按题型刷题：主页增加“按题型刷题”入口，提供单选题、多选题、判断题、填空题、名词解释、简答题、问答题、病案分析八种题型，并显示各题型题数；选择题型后可进入答题或背题模式。题型专项支持继续上次答题，续答卡片会显示题型范围；已有续答会话保持兼容。题库 1671 题，6 大类 20 病种八种题型。",
   "forceUpdate": false
 }
