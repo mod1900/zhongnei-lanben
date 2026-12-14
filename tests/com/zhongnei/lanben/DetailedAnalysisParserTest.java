@@ -27,8 +27,8 @@ public final class DetailedAnalysisParserTest {
         }
         check(actual != null, "真实详细解析必须完整加载");
         check(actual.equals(legacy), "优化解析器必须与旧算法逐条一致");
-        check(actual.size() == 1671, "详细解析数量");
-        for (int id = 1; id <= 1671; id++) {
+        check(actual.size() == 1778, "详细解析数量");
+        for (int id = 1; id <= 1778; id++) {
             String value = actual.get(id);
             check(value != null && !value.isEmpty(), "详细解析缺失: " + id);
         }

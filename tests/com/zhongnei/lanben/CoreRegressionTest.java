@@ -11,7 +11,7 @@ import java.util.Set;
 
 /** Pure-Java regression checks for the question bank and text normalization. */
 public final class CoreRegressionTest {
-    private static final String EXPECTED_DATA_SHA256 = "155a54ed51c0fb81de4fc390c4b8ae30c081e2f597da518466de1f178f25f2fc";
+    private static final String EXPECTED_DATA_SHA256 = "2289446e3920eab09dbcddf4e7773911c2b691b99325f4e504058be36d1c246b";
     private static int assertions;
     private static final Set<String> ALLOWED_DISEASES = new HashSet<>(Arrays.asList(
             "胃痛", "呕吐", "呃逆", "腹痛", "泄泻", "痢疾", "便秘",
@@ -23,11 +23,11 @@ public final class CoreRegressionTest {
             "血证", "内伤发热", "虚劳", "瘿病", "消渴", "汗证", "积聚", "癌病"
     };
     private static final int[] DISEASE_COUNTS = {
-            83, 100, 79, 72, 84, 86, 84, 83, 79, 83, 76, 80, 143, 78, 86, 64, 85, 56, 83, 87
+            86, 103, 83, 74, 91, 91, 92, 84, 89, 90, 83, 89, 153, 80, 91, 67, 90, 61, 88, 93
     };
 
     public static void main(String[] args) throws Exception {
-        check(QuestionBank.size() == 1671, "题库总数应为 1671");
+        check(QuestionBank.size() == 1778, "题库总数应为 1778");
         check(QuestionBank.CHAPTERS.length == 6, "大类数量");
         check(QuestionBank.SECTIONS.length == 6, "大类索引数量");
         int diseases = 0;
@@ -37,7 +37,7 @@ public final class CoreRegressionTest {
         check(diseases == 20, "病种数量应为 20");
         check(ALLOWED_DISEASES.size() == 20, "病种白名单数量");
 
-        int[] expectedTypeCounts = {1144, 105, 70, 114, 10, 84, 83, 61};
+        int[] expectedTypeCounts = {1144, 105, 70, 114, 115, 84, 83, 63};
         String[] types = {Question.SINGLE, Question.MULTI, Question.JUDGE, Question.BLANK,
                 Question.TERM, Question.SHORT, Question.ESSAY, Question.CASE};
         for (int i = 0; i < types.length; i++) {
@@ -66,7 +66,7 @@ public final class CoreRegressionTest {
             }
         }
         check(QuestionBank.byId(0) == null && QuestionBank.byId(-1) == null
-                && QuestionBank.byId(1672) == null, "非法 ID 应返回 null");
+                && QuestionBank.byId(1779) == null, "非法 ID 应返回 null");
 
         int chapterTotal = 0;
         for (String chapter : QuestionBank.CHAPTERS) {
@@ -94,11 +94,11 @@ public final class CoreRegressionTest {
         check("生脉地黄汤".equals(correctedOption.options[correctedOption.answer])
                 && "越鞠丸合化积丸加减".equals(correctedOption.options[3]), "第 1639 题选项修复");
 
-        Set<String> selected = new LinkedHashSet<>(Arrays.asList("1671", "bad", "2", "0", "42", "2"));
+        Set<String> selected = new LinkedHashSet<>(Arrays.asList("1778", "bad", "2", "0", "42", "2"));
         List<Question> collected = QuestionBank.collectByIds(selected);
         check(collected.size() == 3, "收藏/错题筛选应去重并忽略非法 ID");
         check(collected.get(0).id == 2 && collected.get(1).id == 42
-                && collected.get(2).id == 1671, "筛选结果应保持题库顺序");
+                && collected.get(2).id == 1778, "筛选结果应保持题库顺序");
         check(QuestionBank.collectByIds(null).isEmpty(), "null 集合应返回空列表");
         check(QuestionBank.collectByIds(new HashSet<String>()).isEmpty(), "空集合应返回空列表");
 
