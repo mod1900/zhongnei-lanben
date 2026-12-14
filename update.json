@@ -1,12 +1,12 @@
 {
-  "versionCode": 32,
-  "versionName": "1.1.30",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.30/zhongnei-lanben-1.1.30.apk",
+  "versionCode": 33,
+  "versionName": "1.1.31",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.31/zhongnei-lanben-1.1.31.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.30/zhongnei-lanben-1.1.30.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.31/zhongnei-lanben-1.1.31.apk"
   ],
-  "sha256": "fc4cfb680b9202c84e7f811d5556b1c82eb9050e4bc4ddfdbad8bd66c60676d8",
-  "sizeBytes": 353089,
-  "notes": "v1.1.30 还原 v1.1.28 的经典墨绿 UI：撤销 v1.1.29 的液态玻璃视觉改造，主题配色、卡片、按钮、头部、底部面板和全部页面恢复为上一版界面。按题型刷题、继续上次答题、题号题型显示、选题号配色与自动更新等已有功能全部保留。题库 1671 题，6 大类 20 病种八种题型。",
+  "sha256": "0fde0d09fbda2f2848c810b269d81cd91d2dc8828a859a7ac5d68eb55dd2d5d4",
+  "sizeBytes": 840587,
+  "notes": "v1.1.31 新增详细答案开关：答题页与背题页可在精简版和详细版解析之间切换，选择会自动保存。详细版覆盖全部 1671 题；单选、多选逐项说明正确答案依据与错误选项不选原因，并从题库现有解析、参考答案、正确用法和相似题中串联同病种知识点；判断、填空和主观题补充判断依据、理解要点与关联题。默认保持精简版，详细解析在后台加载，不阻塞界面。题库 1671 题，6 大类 20 病种八种题型。",
   "forceUpdate": false
 }
