@@ -1,12 +1,12 @@
 {
-  "versionCode": 33,
-  "versionName": "1.1.31",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.31/zhongnei-lanben-1.1.31.apk",
+  "versionCode": 34,
+  "versionName": "1.1.32",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.32/zhongnei-lanben-1.1.32.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.31/zhongnei-lanben-1.1.31.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.32/zhongnei-lanben-1.1.32.apk"
   ],
-  "sha256": "0fde0d09fbda2f2848c810b269d81cd91d2dc8828a859a7ac5d68eb55dd2d5d4",
+  "sha256": "cd1c90d85faa3ef3e6615f29124f2fea97e0887cc1b59c9c5201983ad8174d55",
   "sizeBytes": 840587,
-  "notes": "v1.1.31 新增详细答案开关：答题页与背题页可在精简版和详细版解析之间切换，选择会自动保存。详细版覆盖全部 1671 题；单选、多选逐项说明正确答案依据与错误选项不选原因，并从题库现有解析、参考答案、正确用法和相似题中串联同病种知识点；判断、填空和主观题补充判断依据、理解要点与关联题。默认保持精简版，详细解析在后台加载，不阻塞界面。题库 1671 题，6 大类 20 病种八种题型。",
+  "notes": "v1.1.32 优化题库初始化、详细解析按需加载、答题卡复用与进度保存；按所提供教学范围核对 6 大类 20 病种共 1671 题，修正两处题干粘连和一处干扰项，并同步详细解析。注意：本版本启用全新发布签名，通常不能覆盖旧版；如遇签名冲突，需先备份学习进度，再卸载旧版安装，卸载可能清除本地数据。",
   "forceUpdate": false
 }
