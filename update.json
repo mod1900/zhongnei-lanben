@@ -1,12 +1,12 @@
 {
-  "versionCode": 34,
-  "versionName": "1.1.32",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.32/zhongnei-lanben-1.1.32.apk",
+  "versionCode": 35,
+  "versionName": "1.1.33",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.33/zhongnei-lanben-1.1.33.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.32/zhongnei-lanben-1.1.32.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.33/zhongnei-lanben-1.1.33.apk"
   ],
-  "sha256": "cd1c90d85faa3ef3e6615f29124f2fea97e0887cc1b59c9c5201983ad8174d55",
+  "sha256": "8af1799e76e3e8be9ab2002fc0141f7a8af0461bc137727e3fcaef57581335cf",
   "sizeBytes": 840587,
-  "notes": "v1.1.32 优化题库初始化、详细解析按需加载、答题卡复用与进度保存；按所提供教学范围核对 6 大类 20 病种共 1671 题，修正两处题干粘连和一处干扰项，并同步详细解析。注意：本版本启用全新发布签名，通常不能覆盖旧版；如遇签名冲突，需先备份学习进度，再卸载旧版安装，卸载可能清除本地数据。",
+  "notes": "v1.1.33 修复更新误判：此前把当前版本写死，导致已是最新版本仍弹出“发现新版本”。现统一读取当前版本号，只有远端版本号严格更高才提示更新；相同版本显示“当前已是最新版本”，无需更新。主界面与协议页的版本号也改为自动读取，不再写死。沿用同一发布签名，可直接覆盖安装，本地答题进度、收藏和错题不受影响。",
   "forceUpdate": false
 }
