@@ -1,12 +1,12 @@
 {
-  "versionCode": 35,
-  "versionName": "1.1.33",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.33/zhongnei-lanben-1.1.33.apk",
+  "versionCode": 36,
+  "versionName": "1.1.34",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.34/zhongnei-lanben-1.1.34.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.33/zhongnei-lanben-1.1.33.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.34/zhongnei-lanben-1.1.34.apk"
   ],
-  "sha256": "8af1799e76e3e8be9ab2002fc0141f7a8af0461bc137727e3fcaef57581335cf",
+  "sha256": "e93af8a06f5e0c1f9a24a1ab14c205beca6d74368268733f9b54e701af24a42f",
   "sizeBytes": 840587,
-  "notes": "v1.1.33 修复更新误判：此前把当前版本写死，导致已是最新版本仍弹出“发现新版本”。现统一读取当前版本号，只有远端版本号严格更高才提示更新；相同版本显示“当前已是最新版本”，无需更新。主界面与协议页的版本号也改为自动读取，不再写死。沿用同一发布签名，可直接覆盖安装，本地答题进度、收藏和错题不受影响。",
+  "notes": "v1.1.34 全量复检与代码修复：①升级后首页仍显示“发现新版本”的问题已修正，状态改为按当前版本实时重算；②学习记录不再把可变的集合对象交给系统存储，避免偶发脏数据；③去掉两类从未读取的历史键，减少写入开销；④清空记录后不再回写残档；⑤异常数据下正确答案文本不再越界。题量仍为 1671 题，沿用同一发布签名，可直接覆盖安装。",
   "forceUpdate": false
 }
