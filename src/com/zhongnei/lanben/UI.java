@@ -180,7 +180,7 @@ public final class UI {
         return Color.argb((int) (255.0f * Math.max(0.0f, Math.min(1.0f, f))), Color.red(i), Color.green(i), Color.blue(i));
     }
 
-    /** 圆角方形图标块：现代风格的入口图标底座，替代纯圆形。 */
+    /** 圆角方形图标块：现代风格的入口图标底座，替代纯圆形。尺寸锁死，避免被 wrap_content 压扁。 */
     public static TextView softTile(Context context, String str, int i, int i2, float f) {
         TextView textView = new TextView(context);
         textView.setText(str);
@@ -189,7 +189,12 @@ public final class UI {
         textView.setTypeface(Typeface.DEFAULT_BOLD);
         textView.setGravity(17);
         textView.setBackground(rounded(i, Math.max(10.0f, f * 0.28f), context));
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(dp(context, f), dp(context, f));
+        int iDp = dp(context, f);
+        textView.setWidth(iDp);
+        textView.setHeight(iDp);
+        textView.setMinWidth(iDp);
+        textView.setMinHeight(iDp);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(iDp, iDp);
         textView.setLayoutParams(layoutParams);
         return textView;
     }

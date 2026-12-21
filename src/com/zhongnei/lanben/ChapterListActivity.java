@@ -98,7 +98,7 @@ public class ChapterListActivity extends Activity {
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setGravity(16);
-        linearLayout2.setPadding(UI.dp(this, 14.0f), UI.dp(this, 14.0f), UI.dp(this, 12.0f), UI.dp(this, 12.0f));
+        linearLayout2.setPadding(UI.dp(this, 14.0f), UI.dp(this, 10.0f), UI.dp(this, 12.0f), UI.dp(this, 8.0f));
         linearLayout2.addView(UI.softTile(this, String.valueOf(i + 1), UI.tint(UI.ACCENT, 0.14f), UI.PRIMARY_SOFT, 34.0f));
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(1);
@@ -114,7 +114,8 @@ public class ChapterListActivity extends Activity {
         linearLayout3.addView(fitTextViewBody2);
         linearLayout2.addView(linearLayout3, layoutParams);
         TextView textViewButton = UI.pill(this, "整章练习", UI.MINT, UI.PRIMARY, 12.0f);
-        textViewButton.setPadding(UI.dp(this, 11.0f), UI.dp(this, 7.0f), UI.dp(this, 11.0f), UI.dp(this, 7.0f));
+        textViewButton.setPadding(UI.dp(this, 12.0f), UI.dp(this, 8.0f), UI.dp(this, 12.0f), UI.dp(this, 8.0f));
+        textViewButton.setMinHeight(UI.dp(this, 44.0f));
         textViewButton.setClickable(true);
         textViewButton.setBackground(UI.pressable(UI.rounded(UI.MINT, 99.0f, this), UI.rounded(UI.MINT_DEEP, 99.0f, this)));
         textViewButton.setOnClickListener(new View.OnClickListener() {
