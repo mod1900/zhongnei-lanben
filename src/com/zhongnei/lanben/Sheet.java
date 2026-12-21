@@ -72,14 +72,14 @@ public final class Sheet {
         linearLayout.setPadding(0, UI.dp(context, 10.0f), 0, 0);
         frame.root = linearLayout;
         View view = new View(context);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(UI.dp(context, 40.0f), UI.dp(context, 4.0f));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(UI.dp(context, 36.0f), UI.dp(context, 4.0f));
         layoutParams.gravity = 1;
         view.setBackground(UI.rounded(UI.DIVIDER, 2.0f, context));
         linearLayout.addView(view, layoutParams);
         TextView textView = new TextView(context);
         textView.setText(str);
         textView.setTextColor(UI.TEXT_DARK);
-        textView.setTextSize(18.0f);
+        textView.setTextSize(18.5f);
         textView.setTypeface(Typeface.DEFAULT_BOLD);
         textView.setPadding(UI.dp(context, 20.0f), UI.dp(context, 16.0f), UI.dp(context, 20.0f), 0);
         linearLayout.addView(textView);
@@ -160,8 +160,8 @@ public final class Sheet {
             LinearLayout linearLayout2 = new LinearLayout(context);
             linearLayout2.setOrientation(0);
             linearLayout2.setGravity(16);
-            linearLayout2.setPadding(UI.dp(context, f), UI.dp(context, 13.0f), UI.dp(context, 14.0f), UI.dp(context, 13.0f));
-            linearLayout2.setBackground(UI.pressable(UI.rounded(item.highlight ? UI.MINT : 0, 14.0f, context), UI.rounded(UI.MINT, 14.0f, context)));
+            linearLayout2.setPadding(UI.dp(context, f), UI.dp(context, 12.0f), UI.dp(context, 14.0f), UI.dp(context, 12.0f));
+            linearLayout2.setBackground(UI.pressable(UI.rounded(item.highlight ? UI.MINT : 0, 16.0f, context), UI.rounded(UI.MINT, 16.0f, context)));
             linearLayout2.setClickable(true);
             linearLayout2.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -175,7 +175,7 @@ public final class Sheet {
             });
             if (item.icon != null) {
                 boolean z = item.iconColor != 0;
-                linearLayout2.addView(UI.circleBadge(context, item.icon, z ? item.iconColor : UI.MINT, z ? -1 : UI.PRIMARY, 38.0f));
+                linearLayout2.addView(UI.softTile(context, item.icon, z ? UI.tint(item.iconColor, 0.14f) : UI.MINT, z ? item.iconColor : UI.PRIMARY, 38.0f));
             }
             LinearLayout linearLayout3 = new LinearLayout(context);
             linearLayout3.setOrientation(LinearLayout.VERTICAL);
@@ -271,8 +271,8 @@ public final class Sheet {
             gradientDrawableRounded = UI.rounded(i, 5.0f, context);
         }
         view.setBackground(gradientDrawableRounded);
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(UI.dp(context, 9.0f), UI.dp(context, 9.0f));
-        layoutParams.rightMargin = UI.dp(context, 5.0f);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(UI.dp(context, 8.0f), UI.dp(context, 8.0f));
+        layoutParams.rightMargin = UI.dp(context, 6.0f);
         linearLayout.addView(view, layoutParams);
         TextView textView = new TextView(context);
         textView.setText(str);
@@ -499,10 +499,10 @@ public final class Sheet {
                 root.setPadding(UI.dp(this.c, 2.0f), UI.dp(this.c, 6.0f),
                         UI.dp(this.c, 2.0f), UI.dp(this.c, 6.0f));
                 root.setClickable(true);
-                root.setLayoutParams(new AbsListView.LayoutParams(-1, UI.dp(this.c, 62.0f)));
+                root.setLayoutParams(new AbsListView.LayoutParams(-1, UI.dp(this.c, 60.0f)));
 
                 TextView number = new TextView(this.c);
-                number.setTextSize(14.0f);
+                number.setTextSize(14.5f);
                 number.setTypeface(Typeface.DEFAULT_BOLD);
                 number.setGravity(17);
                 root.addView(number, new LinearLayout.LayoutParams(-1, -2));
@@ -553,16 +553,16 @@ public final class Sheet {
             if (cell.backgrounds[state] == null) {
                 switch (state) {
                     case NumberCell.CURRENT:
-                        cell.backgrounds[state] = UI.rounded(UI.PRIMARY, 11.0f, this.c);
+                        cell.backgrounds[state] = UI.rounded(UI.PRIMARY, 12.0f, this.c);
                         break;
                     case NumberCell.UNANSWERED:
-                        cell.backgrounds[state] = UI.stroked(-1, UNANSWERED_STROKE, 1, 11.0f, this.c);
+                        cell.backgrounds[state] = UI.stroked(-1, UI.HAIRLINE, 1, 12.0f, this.c);
                         break;
                     case NumberCell.CORRECT:
-                        cell.backgrounds[state] = UI.rounded(UI.CORRECT_BG, 11.0f, this.c);
+                        cell.backgrounds[state] = UI.rounded(UI.CORRECT_BG, 12.0f, this.c);
                         break;
                     default:
-                        cell.backgrounds[state] = UI.rounded(UI.WRONG_BG, 11.0f, this.c);
+                        cell.backgrounds[state] = UI.rounded(UI.WRONG_BG, 12.0f, this.c);
                         break;
                 }
             }

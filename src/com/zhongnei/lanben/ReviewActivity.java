@@ -110,8 +110,8 @@ public class ReviewActivity extends Activity {
         int i = 0;
         while (i < 5) {
             RowLayout rowLayoutRow = UI.row(this);
-            rowLayoutRow.setPadding(UI.dp(this, f), UI.dp(this, 13.0f), UI.dp(this, 14.0f), UI.dp(this, 13.0f));
-            this.optBadges[i] = UI.circleBadge(this, LABELS[i], UI.MINT, UI.PRIMARY, 30.0f);
+            rowLayoutRow.setPadding(UI.dp(this, 13.0f), UI.dp(this, 15.0f), UI.dp(this, 12.0f), UI.dp(this, 15.0f));
+            this.optBadges[i] = UI.circleBadge(this, LABELS[i], UI.SURFACE_MUTED, UI.PRIMARY, 28.0f);
             rowLayoutRow.addFixed(this.optBadges[i], 0, 0);
             this.optTexts[i] = UI.body(this, 15.0f, UI.TEXT_BODY);
             rowLayoutRow.addFlex(this.optTexts[i], 1.0f, 12, 0);
@@ -226,7 +226,7 @@ public class ReviewActivity extends Activity {
         linearLayout.setPadding(UI.dp(this, 18.0f), UI.dp(this, 18.0f), UI.dp(this, 16.0f), UI.dp(this, 18.0f));
         linearLayout.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 20.0f, this));
         linearLayout.setElevation(UI.dp(this, 3.0f));
-        linearLayout.addView(UI.circleBadge(this, "背", 872415231, -1, 46.0f));
+        linearLayout.addView(UI.softTile(this, "背", 872415231, -1, 46.0f));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(1);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
@@ -318,7 +318,7 @@ public class ReviewActivity extends Activity {
         RowLayout rowLayoutRow = UI.row(this);
         UI.styleCard(rowLayoutRow, 18.0f);
         rowLayoutRow.setPadding(UI.dp(this, 16.0f), UI.dp(this, 18.0f), UI.dp(this, 16.0f), UI.dp(this, 18.0f));
-        rowLayoutRow.addFixed(UI.circleBadge(this, "Q", UI.PRIMARY, -1, 32.0f), 0, 0);
+        rowLayoutRow.addFixed(UI.softTile(this, "Q", UI.tint(UI.ACCENT, 0.14f), UI.PRIMARY_SOFT, 32.0f), 0, 0);
         FitTextView fitTextViewBody = UI.body(this, 16.5f, UI.TEXT_DARK);
         this.tvStem = fitTextViewBody;
         rowLayoutRow.addFlex(fitTextViewBody, 1.0f, 13, 0);

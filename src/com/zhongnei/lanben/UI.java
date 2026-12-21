@@ -28,6 +28,11 @@ public final class UI {
     public static final int TEXT_SUB = Color.rgb(90, 107, 99);
     public static final int TEXT_FAINT = Color.rgb(147, 163, 155);
     public static final int DIVIDER = Color.rgb(231, 238, 234);
+    /** 卡片描边：比 DIVIDER 更浅，用来在不加重阴影的前提下分层。 */
+    public static final int HAIRLINE = Color.rgb(232, 239, 235);
+    /** 次级表面：统计条、图标块、空状态底色。 */
+    public static final int SURFACE_MUTED = Color.rgb(243, 247, 245);
+    public static final int TEXT_ON_PRIMARY = Color.rgb(226, 242, 234);
     public static final int CORRECT = Color.rgb(23, 153, 106);
     public static final int CORRECT_BG = Color.rgb(230, 246, 238);
     public static final int WRONG = Color.rgb(214, 69, 65);
@@ -87,8 +92,9 @@ public final class UI {
     }
 
     public static void styleCard(View view, float f) {
-        view.setBackground(rounded(-1, f, view.getContext()));
-        view.setElevation(dp(view.getContext(), 1.5f));
+        // 浅描边 + 1dp 投影：比大阴影更轻，卡片层次靠线与留白表达。
+        view.setBackground(stroked(-1, HAIRLINE, 1, f, view.getContext()));
+        view.setElevation(dp(view.getContext(), 1.0f));
     }
 
     public static TextView button(Context context, String str, int i, int i2, int i3, float f, float f2) {
@@ -98,7 +104,8 @@ public final class UI {
         textView.setTextSize(f2);
         textView.setTypeface(Typeface.DEFAULT_BOLD);
         textView.setGravity(17);
-        textView.setPadding(dp(context, 12.0f), dp(context, 13.0f), dp(context, 12.0f), dp(context, 13.0f));
+        textView.setPadding(dp(context, 12.0f), dp(context, 14.0f), dp(context, 12.0f), dp(context, 14.0f));
+        textView.setMinHeight(dp(context, 44.0f));
         textView.setClickable(true);
         textView.setFocusable(true);
         textView.setBackground(pressable(rounded(i, f, context), rounded(i2, f, context)));
@@ -112,6 +119,7 @@ public final class UI {
         textView.setTextSize(f2);
         textView.setGravity(17);
         textView.setPadding(dp(context, 12.0f), dp(context, 12.0f), dp(context, 12.0f), dp(context, 12.0f));
+        textView.setMinHeight(dp(context, 44.0f));
         textView.setClickable(true);
         textView.setFocusable(true);
         textView.setBackground(pressable(stroked(-1, DIVIDER, 1, f, context), stroked(MINT, ACCENT, 1, f, context)));
@@ -148,22 +156,81 @@ public final class UI {
     }
 
     public static TextView sectionTitle(Context context, String str) {
+        return sectionTitle(context, str, null);
+    }
+
+    /** 分区标题：左侧强调条 + 16sp 粗体；右侧可放一句极轻的说明。 */
+    public static TextView sectionTitle(Context context, String str, String str2) {
         TextView textView = new TextView(context);
-        textView.setText("   " + str);
+        textView.setText(str2 == null ? str : (str + "    " + str2));
         textView.setTextColor(PRIMARY);
-        textView.setTextSize(15.0f);
+        textView.setTextSize(16.0f);
         textView.setTypeface(Typeface.DEFAULT_BOLD);
         textView.setGravity(16);
-        textView.setPadding(dp(context, 8.0f), dp(context, 3.0f), dp(context, 4.0f), dp(context, 3.0f));
-        textView.setBackground(rounded(MINT, 6.0f, context));
+        GradientDrawable gradientDrawable = rounded(ACCENT, 2.0f, context);
+        gradientDrawable.setBounds(0, 0, dp(context, 3.0f), dp(context, 15.0f));
+        textView.setCompoundDrawables(gradientDrawable, null, null, null);
+        textView.setCompoundDrawablePadding(dp(context, 8.0f));
+        textView.setPadding(dp(context, 2.0f), dp(context, 2.0f), dp(context, 2.0f), dp(context, 2.0f));
         return textView;
+    }
+
+    /** 按比例稀释颜色，用于图标块、强调底。 */
+    public static int tint(int i, float f) {
+        return Color.argb((int) (255.0f * Math.max(0.0f, Math.min(1.0f, f))), Color.red(i), Color.green(i), Color.blue(i));
+    }
+
+    /** 圆角方形图标块：现代风格的入口图标底座，替代纯圆形。 */
+    public static TextView softTile(Context context, String str, int i, int i2, float f) {
+        TextView textView = new TextView(context);
+        textView.setText(str);
+        textView.setTextColor(i2);
+        textView.setTextSize(Math.max(13.0f, 0.4f * f));
+        textView.setTypeface(Typeface.DEFAULT_BOLD);
+        textView.setGravity(17);
+        textView.setBackground(rounded(i, Math.max(10.0f, f * 0.28f), context));
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(dp(context, f), dp(context, f));
+        textView.setLayoutParams(layoutParams);
+        return textView;
+    }
+
+    /** 胶囊标签：用于「答对 12」「第 3 章」这类轻量状态。 */
+    public static TextView pill(Context context, String str, int i, int i2, float f) {
+        TextView textView = new TextView(context);
+        textView.setText(str);
+        textView.setTextColor(i2);
+        textView.setTextSize(f);
+        textView.setTypeface(Typeface.DEFAULT_BOLD);
+        textView.setGravity(17);
+        textView.setPadding(dp(context, 9.0f), dp(context, 4.0f), dp(context, 9.0f), dp(context, 4.0f));
+        textView.setBackground(rounded(i, 99.0f, context));
+        return textView;
+    }
+
+    /** 右侧箭头，统一「可进入」的视觉暗示。 */
+    public static TextView chevron(Context context, int i) {
+        TextView textView = new TextView(context);
+        textView.setText("›");
+        textView.setTextColor(i);
+        textView.setTextSize(21.0f);
+        textView.setGravity(17);
+        textView.setPadding(dp(context, 6.0f), 0, dp(context, 2.0f), 0);
+        return textView;
+    }
+
+    /** 统计条里的竖分隔线。 */
+    public static View statDivider(Context context) {
+        View view = new View(context);
+        view.setBackgroundColor(HAIRLINE);
+        view.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 1.0f), dp(context, 26.0f)));
+        return view;
     }
 
     public static FitTextView body(Context context, float f, int i) {
         FitTextView fitTextView = new FitTextView(context);
         fitTextView.setTextSize(f);
         fitTextView.setTextColor(i);
-        fitTextView.setLineSpacing(dp(context, 4.0f), 1.16f);
+        fitTextView.setLineSpacing(dp(context, 6.0f), 1.3f);
         fitTextView.setIncludeFontPadding(true);
         fitTextView.setHorizontallyScrolling(false);
         return fitTextView;
@@ -175,7 +242,19 @@ public final class UI {
 
     public static ProgressBar horizontalProgress(Context context) {
         ProgressBar progressBar = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
-        LayerDrawable layerDrawable = new LayerDrawable(new Drawable[]{rounded(DIVIDER, 5.0f, context), new ClipDrawable(rounded(ACCENT, 5.0f, context), 3, 1)});
+        LayerDrawable layerDrawable = new LayerDrawable(new Drawable[]{rounded(MINT_DEEP, 5.0f, context), new ClipDrawable(rounded(ACCENT, 5.0f, context), 3, 1)});
+        layerDrawable.setId(0, android.R.id.background);
+        layerDrawable.setId(1, android.R.id.progress);
+        progressBar.setProgressDrawable(layerDrawable);
+        progressBar.setMax(100);
+        progressBar.setProgress(0);
+        return progressBar;
+    }
+
+    /** 深色渐变/深绿底上的白色进度条。 */
+    public static ProgressBar progressOnPrimary(Context context) {
+        ProgressBar progressBar = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+        LayerDrawable layerDrawable = new LayerDrawable(new Drawable[]{rounded(Color.argb(64, 255, 255, 255), 4.0f, context), new ClipDrawable(rounded(-1, 4.0f, context), 3, 1)});
         layerDrawable.setId(0, android.R.id.background);
         layerDrawable.setId(1, android.R.id.progress);
         progressBar.setProgressDrawable(layerDrawable);

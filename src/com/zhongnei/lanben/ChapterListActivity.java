@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -55,17 +56,17 @@ public class ChapterListActivity extends Activity {
     private LinearLayout buildHeader() {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 22.0f, this));
-        linearLayout.setPadding(UI.dp(this, 20.0f), UI.dp(this, 20.0f), UI.dp(this, 20.0f), UI.dp(this, 20.0f));
-        linearLayout.setElevation(UI.dp(this, 3.0f));
+        linearLayout.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 24.0f, this));
+        linearLayout.setPadding(UI.dp(this, 18.0f), UI.dp(this, 18.0f), UI.dp(this, 18.0f), UI.dp(this, 18.0f));
+        linearLayout.setElevation(UI.dp(this, 2.0f));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setGravity(16);
         TextView textView = new TextView(this);
         textView.setText("‹");
         textView.setTextColor(-1);
-        textView.setTextSize(30.0f);
-        textView.setPadding(UI.dp(this, 2.0f), 0, UI.dp(this, 12.0f), 0);
+        textView.setTextSize(28.0f);
+        textView.setPadding(UI.dp(this, 2.0f), 0, UI.dp(this, 10.0f), 0);
         textView.setClickable(true);
         textView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -74,47 +75,48 @@ public class ChapterListActivity extends Activity {
             }
         });
         linearLayout2.addView(textView);
-        FitTextView fitTextViewBody = UI.body(this, 23.0f, -1);
+        FitTextView fitTextViewBody = UI.body(this, 22.0f, -1);
         fitTextViewBody.setText("章节题库");
         fitTextViewBody.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout2.addView(fitTextViewBody, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayout2.addView(UI.badge(this, QuestionBank.size() + " 题", 872415231, -1, 12.0f));
+        linearLayout2.addView(UI.pill(this, QuestionBank.size() + " 题", 872415231, -1, 11.5f));
         linearLayout.addView(linearLayout2);
-        FitTextView fitTextViewBody2 = UI.body(this, 12.5f, Color.rgb(213, 236, 222));
+        FitTextView fitTextViewBody2 = UI.body(this, 12.5f, UI.TEXT_ON_PRIMARY);
         fitTextViewBody2.setText("按教学进度逐章突破，答案与解析随时可查");
-        fitTextViewBody2.setPadding(UI.dp(this, 2.0f), UI.dp(this, 8.0f), 0, 0);
+        fitTextViewBody2.setPadding(UI.dp(this, 2.0f), UI.dp(this, 7.0f), 0, 0);
         linearLayout.addView(fitTextViewBody2);
         return linearLayout;
     }
 
     private LinearLayout buildSection(String[] strArr, int i) {
-        int i2 = 0;
-        final String str = strArr[0];
+        String str = strArr[0];
         int iChapterCount = QuestionBank.chapterCount(str);
+        int iDoneCountOf = Store.doneCountOf(this, QuestionBank.getByChapter(str));
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         UI.styleCard(linearLayout, 18.0f);
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setGravity(16);
-        linearLayout2.setPadding(UI.dp(this, 14.0f), UI.dp(this, 15.0f), UI.dp(this, 12.0f), UI.dp(this, 13.0f));
-        linearLayout2.addView(UI.circleBadge(this, String.valueOf(i + 1), UI.MINT, UI.PRIMARY, 34.0f));
+        linearLayout2.setPadding(UI.dp(this, 14.0f), UI.dp(this, 14.0f), UI.dp(this, 12.0f), UI.dp(this, 12.0f));
+        linearLayout2.addView(UI.softTile(this, String.valueOf(i + 1), UI.tint(UI.ACCENT, 0.14f), UI.PRIMARY_SOFT, 34.0f));
         LinearLayout linearLayout3 = new LinearLayout(this);
         linearLayout3.setOrientation(1);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
-        layoutParams.leftMargin = UI.dp(this, 12.0f);
-        FitTextView fitTextViewBody = UI.body(this, 17.0f, UI.TEXT_DARK);
+        layoutParams.leftMargin = UI.dp(this, 11.0f);
+        FitTextView fitTextViewBody = UI.body(this, 16.5f, UI.TEXT_DARK);
         fitTextViewBody.setText(str);
         fitTextViewBody.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout3.addView(fitTextViewBody);
         FitTextView fitTextViewBody2 = UI.body(this, 11.5f, UI.TEXT_FAINT);
-        fitTextViewBody2.setText((strArr.length - 1) + " 个病种 · " + iChapterCount + " 题");
+        fitTextViewBody2.setText((strArr.length - 1) + " 个病种 · " + iChapterCount + " 题 · 已做 " + iDoneCountOf);
         fitTextViewBody2.setPadding(0, UI.dp(this, 3.0f), 0, 0);
         linearLayout3.addView(fitTextViewBody2);
         linearLayout2.addView(linearLayout3, layoutParams);
-        String str2 = " 题";
-        float f = 12.0f;
-        TextView textViewButton = UI.button(this, "整章练习", UI.MINT, UI.MINT_DEEP, UI.PRIMARY, 10.0f, 12.0f);
+        TextView textViewButton = UI.pill(this, "整章练习", UI.MINT, UI.PRIMARY, 12.0f);
+        textViewButton.setPadding(UI.dp(this, 11.0f), UI.dp(this, 7.0f), UI.dp(this, 11.0f), UI.dp(this, 7.0f));
+        textViewButton.setClickable(true);
+        textViewButton.setBackground(UI.pressable(UI.rounded(UI.MINT, 99.0f, this), UI.rounded(UI.MINT_DEEP, 99.0f, this)));
         textViewButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -123,44 +125,44 @@ public class ChapterListActivity extends Activity {
         });
         linearLayout2.addView(textViewButton);
         linearLayout.addView(linearLayout2);
-        linearLayout.addView(UI.divider(this));
+        ProgressBar progressBarHorizontalProgress = UI.horizontalProgress(this);
+        progressBarHorizontalProgress.setProgress(iChapterCount <= 0 ? 0 : (iDoneCountOf * 100) / iChapterCount);
+        LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, UI.dp(this, 4.0f));
+        layoutParams2.leftMargin = UI.dp(this, 14.0f);
+        layoutParams2.rightMargin = UI.dp(this, 14.0f);
+        linearLayout.addView(progressBarHorizontalProgress, layoutParams2);
+        View view = new View(this);
+        view.setBackgroundColor(UI.HAIRLINE);
+        LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(-1, UI.dp(this, 1.0f));
+        layoutParams3.topMargin = UI.dp(this, 13.0f);
+        linearLayout.addView(view, layoutParams3);
         int i3 = 1;
         while (i3 < strArr.length) {
             final String str3 = strArr[i3];
+            int diseaseCount = QuestionBank.diseaseCount(str3);
+            int iDoneCountOf2 = Store.doneCountOf(this, QuestionBank.getByDisease(str3));
             LinearLayout linearLayout4 = new LinearLayout(this);
-            linearLayout4.setOrientation(i2);
+            linearLayout4.setOrientation(0);
             linearLayout4.setGravity(16);
-            linearLayout4.setPadding(UI.dp(this, 16.0f), UI.dp(this, 14.0f), UI.dp(this, f), UI.dp(this, 14.0f));
-            linearLayout4.setBackground(UI.pressable(UI.rounded(-1, 8.0f, this), UI.rounded(UI.MINT, 8.0f, this)));
+            linearLayout4.setPadding(UI.dp(this, 14.0f), UI.dp(this, 14.0f), UI.dp(this, 8.0f), UI.dp(this, 14.0f));
+            linearLayout4.setBackground(UI.pressable(UI.rounded(-1, 14.0f, this), UI.rounded(UI.MINT, 14.0f, this)));
             linearLayout4.setClickable(true);
             linearLayout4.setOnClickListener(new View.OnClickListener() {
                 @Override
-                public void onClick(View view) {
+                public void onClick(View view2) {
                     ChapterListActivity.this.chooseMode(null, str3);
                 }
             });
             FitTextView fitTextViewBody3 = UI.body(this, 15.0f, UI.TEXT_BODY);
             fitTextViewBody3.setText(str3);
-            linearLayout4.addView(fitTextViewBody3, new LinearLayout.LayoutParams(i2, -2, 1.0f));
-            String str4 = str2;
-            linearLayout4.addView(UI.badge(this, QuestionBank.diseaseCount(str3) + str4, UI.MINT, UI.PRIMARY, 11.5f));
-            TextView textView = new TextView(this);
-            textView.setText(" ›");
-            textView.setTextColor(UI.TEXT_FAINT);
-            textView.setTextSize(22.0f);
-            linearLayout4.addView(textView);
+            linearLayout4.addView(fitTextViewBody3, new LinearLayout.LayoutParams(0, -2, 1.0f));
+            FitTextView fitTextViewBody4 = UI.body(this, 11.5f, UI.TEXT_FAINT);
+            fitTextViewBody4.setText(iDoneCountOf2 + " / " + diseaseCount);
+            fitTextViewBody4.setGravity(17);
+            linearLayout4.addView(fitTextViewBody4);
+            linearLayout4.addView(UI.chevron(this, UI.TEXT_FAINT));
             linearLayout.addView(linearLayout4);
-            if (i3 < strArr.length - 1) {
-                View viewDivider = UI.divider(this);
-                LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-1, UI.dp(this, 1.0f));
-                layoutParams2.leftMargin = UI.dp(this, 16.0f);
-                layoutParams2.rightMargin = UI.dp(this, 16.0f);
-                linearLayout.addView(viewDivider, layoutParams2);
-            }
             i3++;
-            str2 = str4;
-            i2 = 0;
-            f = 12.0f;
         }
         return linearLayout;
     }
@@ -236,11 +238,11 @@ public class ChapterListActivity extends Activity {
         textView.setText(str);
         textView.setTextSize(13.5f);
         textView.setGravity(17);
-        textView.setPadding(UI.dp(this, 4.0f), UI.dp(this, 11.0f), UI.dp(this, 4.0f), UI.dp(this, 11.0f));
+        textView.setPadding(UI.dp(this, 4.0f), UI.dp(this, 12.0f), UI.dp(this, 4.0f), UI.dp(this, 12.0f));
         textView.setTextColor(z ? UI.PRIMARY : UI.TEXT_SUB);
         textView.setTypeface(z ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         if (z) {
-            textView.setBackground(UI.rounded(UI.MINT, 10.0f, this));
+            textView.setBackground(UI.rounded(UI.MINT, 12.0f, this));
         }
         if (onClickListener != null) {
             textView.setClickable(true);

@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -64,6 +65,8 @@ public class QuizActivity extends Activity {
     private TextView tvAnalysisTitle;
     private TextView tvChapter;
     private TextView tvProgress;
+    private TextView tvSessionScore;
+    private LinearLayout bodyBox;
     private TextView tvResult;
     private TextView tvSlotHint;
     private TextView tvStem;
@@ -181,22 +184,26 @@ public class QuizActivity extends Activity {
         this.scrollView.addView(linearLayout, new FrameLayout.LayoutParams(-1, -2));
         linearLayout.addView(buildTopBar());
         linearLayout.addView(buildMetaRow(), UI.match(this, 14));
-        linearLayout.addView(buildStemCard(), UI.match(this, 8));
+        LinearLayout linearLayoutBody = new LinearLayout(this);
+        linearLayoutBody.setOrientation(1);
+        this.bodyBox = linearLayoutBody;
+        linearLayout.addView(linearLayoutBody, UI.match(this, 8));
+        linearLayoutBody.addView(buildStemCard());
         TextView textView = new TextView(this);
         this.tip = textView;
         textView.setTextColor(UI.TEXT_FAINT);
         this.tip.setTextSize(12.0f);
         this.tip.setPadding(UI.dp(this, 4.0f), UI.dp(this, 12.0f), UI.dp(this, 4.0f), UI.dp(this, 6.0f));
-        linearLayout.addView(this.tip);
+        linearLayoutBody.addView(this.tip);
         LinearLayout linearLayout2 = new LinearLayout(this);
         this.optionsBox = linearLayout2;
         linearLayout2.setOrientation(1);
-        linearLayout.addView(this.optionsBox);
+        linearLayoutBody.addView(this.optionsBox);
         int i2 = 0;
         while (i2 < 5) {
             final int optionIndex = i2;
             RowLayout rowLayoutRow = UI.row(this);
-            rowLayoutRow.setPadding(UI.dp(this, f), UI.dp(this, 13.0f), UI.dp(this, 14.0f), UI.dp(this, 13.0f));
+            rowLayoutRow.setPadding(UI.dp(this, 13.0f), UI.dp(this, 15.0f), UI.dp(this, 12.0f), UI.dp(this, 15.0f));
             rowLayoutRow.setClickable(true);
             rowLayoutRow.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -204,7 +211,7 @@ public class QuizActivity extends Activity {
                     QuizActivity.this.onOptionClick(optionIndex);
                 }
             });
-            this.optBadges[i2] = UI.circleBadge(this, LABELS[i2], UI.MINT, UI.PRIMARY, 30.0f);
+            this.optBadges[i2] = UI.circleBadge(this, LABELS[i2], UI.SURFACE_MUTED, UI.PRIMARY, 28.0f);
             rowLayoutRow.addFixed(this.optBadges[i2], 0, 0);
             this.optTexts[i2] = UI.body(this, 15.0f, UI.TEXT_BODY);
             rowLayoutRow.addFlex(this.optTexts[i2], 1.0f, 12, 0);
@@ -221,11 +228,11 @@ public class QuizActivity extends Activity {
         this.tvResult.setLineSpacing(UI.dp(this, 3.0f), 1.1f);
         this.tvResult.setPadding(UI.dp(this, 14.0f), UI.dp(this, 13.0f), UI.dp(this, 14.0f), UI.dp(this, 13.0f));
         this.tvResult.setVisibility(8);
-        linearLayout.addView(this.tvResult, UI.match(this, 14));
+        linearLayoutBody.addView(this.tvResult, UI.match(this, 14));
         LinearLayout linearLayout3 = new LinearLayout(this);
         this.analysisCard = linearLayout3;
         linearLayout3.setOrientation(1);
-        this.analysisCard.setBackground(UI.stroked(UI.GOLD_BG, UI.GOLD, 1, 16.0f, this));
+        this.analysisCard.setBackground(UI.stroked(UI.tint(UI.GOLD, 0.07f), UI.tint(UI.GOLD, 0.28f), 1, 18.0f, this));
         this.analysisCard.setPadding(UI.dp(this, 16.0f), UI.dp(this, 14.0f), UI.dp(this, 16.0f), UI.dp(this, 16.0f));
         this.analysisCard.setVisibility(8);
         LinearLayout linearLayout4 = new LinearLayout(this);
@@ -235,7 +242,7 @@ public class QuizActivity extends Activity {
         this.tvAnalysisTitle = textView3;
         textView3.setText("精简解析 / 参考答案");
         this.tvAnalysisTitle.setTextColor(UI.GOLD);
-        this.tvAnalysisTitle.setTextSize(13.0f);
+        this.tvAnalysisTitle.setTextSize(13.5f);
         this.tvAnalysisTitle.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout4.addView(this.tvAnalysisTitle, new LinearLayout.LayoutParams(0, -2, 1.0f));
         Switch r2 = new Switch(this);
@@ -253,11 +260,16 @@ public class QuizActivity extends Activity {
         });
         linearLayout4.addView(this.swDetail);
         this.analysisCard.addView(linearLayout4);
+        View viewAnalysisRule = new View(this);
+        viewAnalysisRule.setBackgroundColor(UI.tint(UI.GOLD, 0.22f));
+        LinearLayout.LayoutParams layoutParamsRule = new LinearLayout.LayoutParams(-1, UI.dp(this, 1.0f));
+        layoutParamsRule.topMargin = UI.dp(this, 10.0f);
+        this.analysisCard.addView(viewAnalysisRule, layoutParamsRule);
         FitTextView fitTextViewBody = UI.body(this, 14.5f, Color.rgb(74, 60, 32));
         this.tvAnalysis = fitTextViewBody;
-        fitTextViewBody.setPadding(0, UI.dp(this, 8.0f), 0, 0);
+        fitTextViewBody.setPadding(0, UI.dp(this, 10.0f), 0, 0);
         this.analysisCard.addView(this.tvAnalysis);
-        linearLayout.addView(this.analysisCard, UI.match(this, 12));
+        linearLayoutBody.addView(this.analysisCard, UI.match(this, 12));
         setContentView(buildRoot());
         loadQuestion();
     }
@@ -275,10 +287,10 @@ public class QuizActivity extends Activity {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         linearLayout.setBackgroundColor(-1);
-        linearLayout.setElevation(UI.dp(this, 10.0f));
+        linearLayout.setElevation(UI.dp(this, 8.0f));
         linearLayout.setPadding(UI.dp(this, 14.0f), UI.dp(this, 10.0f), UI.dp(this, 14.0f), UI.dp(this, 12.0f));
         FrameLayout frameLayout = new FrameLayout(this);
-        linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, UI.dp(this, 50.0f)));
+        linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, UI.dp(this, 52.0f)));
         FrameLayout.LayoutParams layoutParams = new FrameLayout.LayoutParams(-1, -1);
         TextView textViewButton = UI.button(this, "提交答案", UI.ACCENT, UI.ACCENT_DEEP, -1, 14.0f, 16.0f);
         this.btnSubmit = textViewButton;
@@ -382,8 +394,8 @@ public class QuizActivity extends Activity {
     private LinearLayout buildTopBar() {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        UI.styleCard(linearLayout, 16.0f);
-        linearLayout.setPadding(UI.dp(this, 14.0f), UI.dp(this, 12.0f), UI.dp(this, 12.0f), UI.dp(this, 14.0f));
+        UI.styleCard(linearLayout, 18.0f);
+        linearLayout.setPadding(UI.dp(this, 10.0f), UI.dp(this, 10.0f), UI.dp(this, 10.0f), UI.dp(this, 13.0f));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setGravity(16);
@@ -391,7 +403,10 @@ public class QuizActivity extends Activity {
         textView.setText("‹");
         textView.setTextSize(26.0f);
         textView.setTextColor(UI.PRIMARY);
-        textView.setPadding(UI.dp(this, 2.0f), 0, UI.dp(this, 10.0f), 0);
+        textView.setGravity(17);
+        textView.setPadding(UI.dp(this, 4.0f), 0, UI.dp(this, 4.0f), 0);
+        textView.setMinWidth(UI.dp(this, 40.0f));
+        textView.setMinHeight(UI.dp(this, 40.0f));
         textView.setClickable(true);
         textView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -400,27 +415,40 @@ public class QuizActivity extends Activity {
             }
         });
         linearLayout2.addView(textView);
-        FitTextView fitTextViewBody = UI.body(this, 14.5f, UI.PRIMARY);
+        FitTextView fitTextViewBody = UI.body(this, 14.5f, UI.TEXT_DARK);
         this.tvProgress = fitTextViewBody;
         fitTextViewBody.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout2.addView(this.tvProgress, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView textViewButton = UI.button(this, "选题号", UI.MINT, UI.MINT_DEEP, UI.PRIMARY, 9.0f, 12.5f);
+        FitTextView fitTextViewBody5 = UI.body(this, 11.5f, UI.CORRECT);
+        fitTextViewBody5.setTypeface(Typeface.DEFAULT_BOLD);
+        fitTextViewBody5.setGravity(17);
+        fitTextViewBody5.setPadding(UI.dp(this, 9.0f), UI.dp(this, 4.0f), UI.dp(this, 9.0f), UI.dp(this, 4.0f));
+        fitTextViewBody5.setBackground(UI.rounded(UI.CORRECT_BG, 99.0f, this));
+        this.tvSessionScore = fitTextViewBody5;
+        linearLayout2.addView(this.tvSessionScore);
+        TextView textViewButton = UI.outlineButton(this, "题号", UI.PRIMARY, 99.0f, 12.0f);
         this.btnNumbers = textViewButton;
+        textViewButton.setPadding(UI.dp(this, 12.0f), UI.dp(this, 7.0f), UI.dp(this, 12.0f), UI.dp(this, 7.0f));
+        textViewButton.setMinHeight(0);
+        LinearLayout.LayoutParams layoutParamsNumbers = new LinearLayout.LayoutParams(-2, -2);
+        layoutParamsNumbers.leftMargin = UI.dp(this, 8.0f);
         textViewButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 QuizActivity.this.openNumberPicker();
             }
         });
-        linearLayout2.addView(this.btnNumbers);
+        linearLayout2.addView(textViewButton, layoutParamsNumbers);
         TextView textView2 = new TextView(this);
         this.btnFav = textView2;
         textView2.setText("☆");
-        this.btnFav.setTextSize(23.0f);
+        this.btnFav.setTextSize(22.0f);
         this.btnFav.setTextColor(UI.GOLD);
         this.btnFav.setGravity(17);
-        this.btnFav.setPadding(UI.dp(this, 12.0f), 0, UI.dp(this, 2.0f), 0);
+        this.btnFav.setPadding(UI.dp(this, 8.0f), 0, UI.dp(this, 2.0f), 0);
         this.btnFav.setClickable(true);
+        this.btnFav.setMinWidth(UI.dp(this, 36.0f));
+        this.btnFav.setMinHeight(UI.dp(this, 40.0f));
         this.btnFav.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -435,9 +463,31 @@ public class QuizActivity extends Activity {
         linearLayout.addView(linearLayout2);
         this.progressBar = UI.horizontalProgress(this);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, UI.dp(this, 6.0f));
-        layoutParams.topMargin = UI.dp(this, 12.0f);
+        layoutParams.topMargin = UI.dp(this, 11.0f);
+        layoutParams.leftMargin = UI.dp(this, 4.0f);
+        layoutParams.rightMargin = UI.dp(this, 4.0f);
         linearLayout.addView(this.progressBar, layoutParams);
         return linearLayout;
+    }
+
+    /** 切题动效：只对题干+选项区域做 160ms 淡入上移，顶栏与底部栏保持稳定。 */
+    private void playSwitchAnimation() {
+        LinearLayout linearLayout = this.bodyBox;
+        if (linearLayout == null) {
+            return;
+        }
+        linearLayout.animate().cancel();
+        linearLayout.setAlpha(0.45f);
+        linearLayout.setTranslationY(UI.dp(this, 6.0f));
+        linearLayout.animate().alpha(1.0f).translationY(0.0f).setDuration(160L).setInterpolator(new DecelerateInterpolator()).start();
+    }
+
+    private void updateProgressLine() {
+        int size = this.questions.size();
+        this.tvProgress.setText("第 " + (this.index + 1) + " / " + size + " 题");
+        if (this.tvSessionScore != null) {
+            this.tvSessionScore.setText("✓ " + this.correctInSession);
+        }
     }
 
     private RowLayout buildMetaRow() {
@@ -455,7 +505,7 @@ public class QuizActivity extends Activity {
         RowLayout rowLayoutRow = UI.row(this);
         UI.styleCard(rowLayoutRow, 18.0f);
         rowLayoutRow.setPadding(UI.dp(this, 16.0f), UI.dp(this, 18.0f), UI.dp(this, 16.0f), UI.dp(this, 18.0f));
-        rowLayoutRow.addFixed(UI.circleBadge(this, "Q", UI.PRIMARY, -1, 32.0f), 0, 0);
+        rowLayoutRow.addFixed(UI.softTile(this, "Q", UI.tint(UI.ACCENT, 0.14f), UI.PRIMARY_SOFT, 32.0f), 0, 0);
         FitTextView fitTextViewBody = UI.body(this, 16.5f, UI.TEXT_DARK);
         this.tvStem = fitTextViewBody;
         rowLayoutRow.addFlex(fitTextViewBody, 1.0f, 13, 0);
@@ -582,7 +632,7 @@ public class QuizActivity extends Activity {
         this.subjectiveRevealed = false;
         this.answered = this.doneFlags[i3];
         int size = this.questions.size();
-        this.tvProgress.setText((this.index + 1) + " / " + size + "  ·  答对 " + this.correctInSession);
+        updateProgressLine();
         this.progressBar.setProgress(((this.index + 1) * 100) / size);
         this.tvTypeBadge.setText(question.typeLabel);
         TextView textView = this.tvChapter;
@@ -639,6 +689,7 @@ public class QuizActivity extends Activity {
             }
         }
         this.scrollView.scrollTo(0, 0);
+        playSwitchAnimation();
         // Navigation only changes the position. Full selection arrays are persisted when they
         // actually change or when the activity pauses, avoiding repeated O(n) encoding per flip.
         QuizSessionStore.savePosition(this, this.index, this.correctInSession);
@@ -820,7 +871,7 @@ public class QuizActivity extends Activity {
             this.correctInSession++;
         }
         revealAnswer(zEquals, question);
-        this.tvProgress.setText((this.index + 1) + " / " + this.questions.size() + "  ·  答对 " + this.correctInSession);
+        updateProgressLine();
         persistProgress();
     }
 
@@ -998,7 +1049,7 @@ public class QuizActivity extends Activity {
         this.tvResult.setText(z ? "✓ 已标记掌握" : "✗ 已标记未掌握（将进入错题本）");
         this.tvResult.setTextColor(z ? UI.CORRECT : UI.WRONG);
         this.tvResult.setBackground(UI.rounded(z ? UI.CORRECT_BG : UI.WRONG_BG, 14.0f, this));
-        this.tvProgress.setText((this.index + 1) + " / " + this.questions.size() + "  ·  答对 " + this.correctInSession);
+        updateProgressLine();
         persistProgress();
     }
 

@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -30,6 +31,8 @@ public class MainActivity extends Activity {
     public static final String MODE_TYPE = "type";
     public static final String MODE_WRONG = "wrong";
     private View continueCard;
+    private ProgressBar headerProgress;
+    private TextView tvHeaderProgress;
     private TextView tvAccuracy;
     private TextView tvAnswer;
     private TextView tvContinueSub;
@@ -83,6 +86,16 @@ public class MainActivity extends Activity {
         if (textView6 != null) {
             textView6.setText(Store.favCount(this) + " 题已收藏");
         }
+        TextView textView7 = this.tvHeaderProgress;
+        if (textView7 != null) {
+            int iDoneQuestionCount = Store.doneQuestionCount(this);
+            int iSize = QuestionBank.size();
+            textView7.setText("已做 " + iDoneQuestionCount + " / " + iSize + " 题");
+            ProgressBar progressBar = this.headerProgress;
+            if (progressBar != null) {
+                progressBar.setProgress(iSize <= 0 ? 0 : (iDoneQuestionCount * 100) / iSize);
+            }
+        }
     }
 
     public void refreshUpdateStatus() {
@@ -94,9 +107,9 @@ public class MainActivity extends Activity {
 
     private View buildContinueCard() {
         RowLayout rowLayoutRow = UI.row(this);
-        rowLayoutRow.setPadding(UI.dp(this, 13.0f), UI.dp(this, 16.0f), UI.dp(this, 12.0f), UI.dp(this, 16.0f));
-        rowLayoutRow.setBackground(UI.pressable(UI.rounded(-1, 18.0f, this), UI.rounded(UI.MINT, 18.0f, this)));
-        rowLayoutRow.setElevation(UI.dp(this, 1.5f));
+        rowLayoutRow.setPadding(UI.dp(this, 13.0f), UI.dp(this, 15.0f), UI.dp(this, 8.0f), UI.dp(this, 15.0f));
+        rowLayoutRow.setBackground(UI.pressable(UI.stroked(-1, UI.HAIRLINE, 1, 18.0f, this), UI.stroked(UI.MINT, UI.ACCENT, 1, 18.0f, this)));
+        rowLayoutRow.setElevation(UI.dp(this, 1.0f));
         rowLayoutRow.setClickable(true);
         rowLayoutRow.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -104,7 +117,7 @@ public class MainActivity extends Activity {
                 MainActivity.this.resumeLastQuiz();
             }
         });
-        rowLayoutRow.addFixed(UI.circleBadge(this, "续", UI.ACCENT, -1, 42.0f), 0, 0);
+        rowLayoutRow.addFixed(UI.softTile(this, "续", UI.tint(UI.ACCENT, 0.15f), UI.ACCENT, 42.0f), 0, 0);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
         FitTextView fitTextViewBody = UI.body(this, 15.0f, UI.TEXT_DARK);
@@ -116,11 +129,7 @@ public class MainActivity extends Activity {
         fitTextViewBody2.setPadding(0, UI.dp(this, 4.0f), 0, 0);
         linearLayout.addView(this.tvContinueSub);
         rowLayoutRow.addFlex(linearLayout, 1.0f, 11, 8);
-        TextView textView = new TextView(this);
-        textView.setText("›");
-        textView.setTextColor(UI.TEXT_FAINT);
-        textView.setTextSize(26.0f);
-        rowLayoutRow.addFixed(textView, 0, 0);
+        rowLayoutRow.addFixed(UI.chevron(this, UI.TEXT_FAINT), 0, 0);
         this.continueCard = rowLayoutRow;
         rowLayoutRow.setVisibility(8);
         return rowLayoutRow;
@@ -233,12 +242,12 @@ public class MainActivity extends Activity {
         scrollView.setClipToPadding(false);
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setPadding(UI.dp(this, 14.0f), UI.dp(this, 14.0f), UI.dp(this, 14.0f), UI.dp(this, 32.0f));
+        linearLayout.setPadding(UI.dp(this, 14.0f), UI.dp(this, 12.0f), UI.dp(this, 14.0f), UI.dp(this, 32.0f));
         scrollView.addView(linearLayout, new FrameLayout.LayoutParams(-1, -2));
         linearLayout.addView(buildHeader());
-        linearLayout.addView(buildStats(), UI.match(this, 14));
-        linearLayout.addView(buildContinueCard(), UI.match(this, 14));
-        linearLayout.addView(UI.sectionTitle(this, "开始练习"), UI.match(this, 22));
+        linearLayout.addView(buildStats(), UI.match(this, 12));
+        linearLayout.addView(buildContinueCard(), UI.match(this, 12));
+        linearLayout.addView(UI.sectionTitle(this, "开始练习"), UI.match(this, 24));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setWeightSum(2.0f);
@@ -292,9 +301,9 @@ public class MainActivity extends Activity {
                 MainActivity.this.openTypePicker();
             }
         }), UI.match(this, 10));
-        linearLayout.addView(UI.sectionTitle(this, "章节题库"), UI.match(this, 22));
+        linearLayout.addView(UI.sectionTitle(this, "章节题库"), UI.match(this, 24));
         linearLayout.addView(buildChapterEntry(), UI.match(this, 12));
-        TextView textViewOutlineButton = UI.outlineButton(this, "检 查 更 新", UI.PRIMARY, 14.0f, 14.0f);
+        TextView textViewOutlineButton = UI.outlineButton(this, "检查更新", UI.PRIMARY, 14.0f, 14.0f);
         textViewOutlineButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -306,7 +315,7 @@ public class MainActivity extends Activity {
                 });
             }
         });
-        linearLayout.addView(textViewOutlineButton, UI.match(this, 24));
+        linearLayout.addView(textViewOutlineButton, UI.match(this, 26));
         linearLayout.addView(buildAutoUpdateRow(), UI.match(this, 10));
         TextView textView = new TextView(this);
         textView.setText("用户协议与免责声明");
@@ -391,45 +400,66 @@ public class MainActivity extends Activity {
     private LinearLayout buildHeader() {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(1);
-        linearLayout.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 22.0f, this));
-        linearLayout.setPadding(UI.dp(this, 22.0f), UI.dp(this, 24.0f), UI.dp(this, 22.0f), UI.dp(this, 22.0f));
-        linearLayout.setElevation(UI.dp(this, 3.0f));
+        linearLayout.setBackground(UI.gradient(UI.PRIMARY, UI.ACCENT, 24.0f, this));
+        linearLayout.setPadding(UI.dp(this, 20.0f), UI.dp(this, 22.0f), UI.dp(this, 20.0f), UI.dp(this, 20.0f));
+        linearLayout.setElevation(UI.dp(this, 2.0f));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(0);
         linearLayout2.setGravity(16);
-        FitTextView fitTextViewBody = UI.body(this, 27.0f, -1);
+        FitTextView fitTextViewBody = UI.body(this, 26.0f, -1);
         fitTextViewBody.setText("中内蓝本");
         fitTextViewBody.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout2.addView(fitTextViewBody, new LinearLayout.LayoutParams(0, -2, 1.0f));
-        linearLayout2.addView(UI.badge(this, "v" + BuildConfig.VERSION_NAME, 872415231, -1, 12.0f));
+        linearLayout2.addView(UI.pill(this, "v" + BuildConfig.VERSION_NAME, 872415231, -1, 11.5f));
         linearLayout.addView(linearLayout2);
-        FitTextView fitTextViewBody2 = UI.body(this, 13.5f, Color.rgb(211, 236, 224));
+        FitTextView fitTextViewBody2 = UI.body(this, 13.0f, UI.TEXT_ON_PRIMARY);
         fitTextViewBody2.setText("中医内科学 · 章节精练题库");
-        fitTextViewBody2.setPadding(0, UI.dp(this, 6.0f), 0, 0);
+        fitTextViewBody2.setPadding(0, UI.dp(this, 7.0f), 0, 0);
         linearLayout.addView(fitTextViewBody2);
         int length = 0;
         for (String[] strArr : QuestionBank.SECTIONS) {
             length += strArr.length - 1;
         }
-        FitTextView fitTextViewBody3 = UI.body(this, 11.5f, Color.rgb(188, 223, 205));
+        FitTextView fitTextViewBody3 = UI.body(this, 11.5f, Color.rgb(186, 222, 204));
         fitTextViewBody3.setText(QuestionBank.CHAPTERS.length + " 大类 · " + length + " 病种 · " + QuestionBank.size() + " 题 · 八种题型");
-        fitTextViewBody3.setPadding(0, UI.dp(this, 12.0f), 0, 0);
+        fitTextViewBody3.setPadding(0, UI.dp(this, 10.0f), 0, 0);
         linearLayout.addView(fitTextViewBody3);
+        LinearLayout linearLayout3 = new LinearLayout(this);
+        linearLayout3.setOrientation(0);
+        linearLayout3.setGravity(16);
+        linearLayout3.setPadding(0, UI.dp(this, 18.0f), 0, 0);
+        FitTextView fitTextViewBody4 = UI.body(this, 11.5f, Color.rgb(200, 231, 214));
+        this.tvHeaderProgress = fitTextViewBody4;
+        linearLayout3.addView(fitTextViewBody4, new LinearLayout.LayoutParams(0, -2, 1.0f));
+        FitTextView fitTextViewBody5 = UI.body(this, 11.5f, -1);
+        fitTextViewBody5.setText("学习进度");
+        fitTextViewBody5.setTypeface(Typeface.DEFAULT_BOLD);
+        linearLayout3.addView(fitTextViewBody5);
+        linearLayout.addView(linearLayout3);
+        ProgressBar progressBarProgressOnPrimary = UI.progressOnPrimary(this);
+        this.headerProgress = progressBarProgressOnPrimary;
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, UI.dp(this, 6.0f));
+        layoutParams.topMargin = UI.dp(this, 8.0f);
+        linearLayout.addView(progressBarProgressOnPrimary, layoutParams);
         return linearLayout;
     }
 
     private LinearLayout buildStats() {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(0);
+        linearLayout.setGravity(16);
         UI.styleCard(linearLayout, 18.0f);
-        linearLayout.setPadding(UI.dp(this, 4.0f), UI.dp(this, 16.0f), UI.dp(this, 4.0f), UI.dp(this, 16.0f));
+        linearLayout.setPadding(UI.dp(this, 2.0f), UI.dp(this, 16.0f), UI.dp(this, 2.0f), UI.dp(this, 16.0f));
         this.tvDone = statValue(UI.PRIMARY);
         this.tvAccuracy = statValue(UI.ACCENT);
         this.tvCorrect = statValue(UI.CORRECT);
         this.tvAnswer = statValue(UI.BLUE);
         linearLayout.addView(statCell("已做题", this.tvDone), UI.weight(this, 1.0f, 0));
+        linearLayout.addView(UI.statDivider(this));
         linearLayout.addView(statCell("正确率", this.tvAccuracy), UI.weight(this, 1.0f, 0));
+        linearLayout.addView(UI.statDivider(this));
         linearLayout.addView(statCell("答对", this.tvCorrect), UI.weight(this, 1.0f, 0));
+        linearLayout.addView(UI.statDivider(this));
         linearLayout.addView(statCell("作答", this.tvAnswer), UI.weight(this, 1.0f, 0));
         return linearLayout;
     }
@@ -446,9 +476,10 @@ public class MainActivity extends Activity {
         linearLayout.setOrientation(1);
         linearLayout.setGravity(17);
         linearLayout.addView(textView);
-        FitTextView fitTextViewBody = UI.body(this, 11.5f, UI.TEXT_FAINT);
+        FitTextView fitTextViewBody = UI.body(this, 11.0f, UI.TEXT_FAINT);
         fitTextViewBody.setText(str);
         fitTextViewBody.setGravity(17);
+        fitTextViewBody.setLetterSpacing(0.04f);
         fitTextViewBody.setPadding(0, UI.dp(this, 5.0f), 0, 0);
         linearLayout.addView(fitTextViewBody);
         return linearLayout;
@@ -458,12 +489,12 @@ public class MainActivity extends Activity {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(0);
         linearLayout.setGravity(16);
-        linearLayout.setPadding(UI.dp(this, 13.0f), UI.dp(this, 16.0f), UI.dp(this, 10.0f), UI.dp(this, 16.0f));
-        linearLayout.setBackground(UI.pressable(UI.rounded(-1, 18.0f, this), UI.rounded(UI.MINT, 18.0f, this)));
-        linearLayout.setElevation(UI.dp(this, 1.5f));
+        linearLayout.setPadding(UI.dp(this, 13.0f), UI.dp(this, 15.0f), UI.dp(this, 8.0f), UI.dp(this, 15.0f));
+        linearLayout.setBackground(UI.pressable(UI.stroked(-1, UI.HAIRLINE, 1, 18.0f, this), UI.stroked(UI.MINT, UI.ACCENT, 1, 18.0f, this)));
+        linearLayout.setElevation(UI.dp(this, 1.0f));
         linearLayout.setClickable(true);
         linearLayout.setOnClickListener(onClickListener);
-        linearLayout.addView(UI.circleBadge(this, str, i, -1, 42.0f));
+        linearLayout.addView(UI.softTile(this, str, UI.tint(i, 0.13f), i, 42.0f));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(1);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
@@ -480,6 +511,7 @@ public class MainActivity extends Activity {
             textViewArr[0] = fitTextViewBody2;
         }
         linearLayout.addView(linearLayout2, layoutParams);
+        linearLayout.addView(UI.chevron(this, UI.TEXT_FAINT));
         return linearLayout;
     }
 
@@ -487,9 +519,9 @@ public class MainActivity extends Activity {
         LinearLayout linearLayout = new LinearLayout(this);
         linearLayout.setOrientation(0);
         linearLayout.setGravity(16);
-        linearLayout.setPadding(UI.dp(this, 16.0f), UI.dp(this, 19.0f), UI.dp(this, 16.0f), UI.dp(this, 19.0f));
+        linearLayout.setPadding(UI.dp(this, 16.0f), UI.dp(this, 18.0f), UI.dp(this, 14.0f), UI.dp(this, 18.0f));
         linearLayout.setBackground(UI.pressable(UI.gradient(UI.PRIMARY, UI.ACCENT, 18.0f, this), UI.gradient(UI.PRIMARY_DARK, UI.ACCENT_DEEP, 18.0f, this)));
-        linearLayout.setElevation(UI.dp(this, 2.5f));
+        linearLayout.setElevation(UI.dp(this, 2.0f));
         linearLayout.setClickable(true);
         linearLayout.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -497,7 +529,7 @@ public class MainActivity extends Activity {
                 MainActivity.this.startActivity(new Intent(MainActivity.this, (Class<?>) ChapterListActivity.class));
             }
         });
-        linearLayout.addView(UI.circleBadge(this, "章", 872415231, -1, 44.0f));
+        linearLayout.addView(UI.softTile(this, "章", 872415231, -1, 44.0f));
         LinearLayout linearLayout2 = new LinearLayout(this);
         linearLayout2.setOrientation(1);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
@@ -506,16 +538,12 @@ public class MainActivity extends Activity {
         fitTextViewBody.setText("按病种刷题");
         fitTextViewBody.setTypeface(Typeface.DEFAULT_BOLD);
         linearLayout2.addView(fitTextViewBody);
-        FitTextView fitTextViewBody2 = UI.body(this, 11.5f, Color.rgb(211, 236, 224));
+        FitTextView fitTextViewBody2 = UI.body(this, 11.5f, UI.TEXT_ON_PRIMARY);
         fitTextViewBody2.setText("逐病精练 · 题数与解析一目了然");
         fitTextViewBody2.setPadding(0, UI.dp(this, 4.0f), 0, 0);
         linearLayout2.addView(fitTextViewBody2);
         linearLayout.addView(linearLayout2, layoutParams);
-        TextView textView = new TextView(this);
-        textView.setText("›");
-        textView.setTextColor(-1);
-        textView.setTextSize(26.0f);
-        linearLayout.addView(textView);
+        linearLayout.addView(UI.chevron(this, UI.TEXT_ON_PRIMARY));
         return linearLayout;
     }
 

@@ -3,6 +3,7 @@ package com.zhongnei.lanben;
 import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public final class Store {
@@ -165,6 +166,21 @@ public final class Store {
 
     public static int doneQuestionCount(Context context) {
         return doneSet(context).size();
+    }
+
+    /** 某一范围内的已做数量，供章节页显示分章进度。 */
+    public static int doneCountOf(Context context, List<Question> list) {
+        if (list == null || list.isEmpty()) {
+            return 0;
+        }
+        Set<String> setDoneSet = doneSet(context);
+        int i = 0;
+        for (Question question : list) {
+            if (setDoneSet.contains(key(question.id))) {
+                i++;
+            }
+        }
+        return i;
     }
 
     public static void clearAll(Context context) {

@@ -1,12 +1,12 @@
 {
-  "versionCode": 37,
-  "versionName": "1.1.35",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.35/zhongnei-lanben-1.1.35.apk",
+  "versionCode": 38,
+  "versionName": "1.1.36",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.36/zhongnei-lanben-1.1.36.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.35/zhongnei-lanben-1.1.35.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.36/zhongnei-lanben-1.1.36.apk"
   ],
-  "sha256": "8ceee8dab45e69f7a0c6a17bc4cb91ebf254fb972122f1a79554addf01b0c9d7",
+  "sha256": "499ac63a0168b358e618ef7210044fda2e35ce0f501231709f97628b1336d277",
   "sizeBytes": 869259,
-  "notes": "v1.1.35 补齐题目：名词解释按原书补入 105 条（10 → 115），水肿病案分析补 2 道（61 → 63），并修复一道黄疸病案题干丢失前半段病例的问题。题量 1671 → 1778，全部新增题追加在题库末尾，原有题号不变，学习记录、错题本和收藏不受影响。",
+  "notes": "v1.1.36 界面整体优化：统一图标块/胶囊标签/分区强调条与卡片描边，首页新增学习进度条，章节页显示各大类与病种进度，作答页顶栏改为「第 N/M 题 + 答对数」并加入 160ms 切题淡入上移，答案卡与弹层圆角间距统一。题库 1778 题与学习记录不变，可直接覆盖安装。",
   "forceUpdate": false
 }
