@@ -377,7 +377,7 @@ public class ReviewActivity extends Activity {
         if (MainActivity.MODE_TYPE.equals(this.mode)) {
             return Question.labelOf(Question.codeOf(this.questionType));
         }
-        return MainActivity.MODE_WRONG.equals(this.mode) ? "错题本" : MainActivity.MODE_FAV.equals(this.mode) ? "我的收藏" : "全部题目";
+        return MainActivity.MODE_WRONG.equals(this.mode) ? "错题本" : MainActivity.MODE_FAV.equals(this.mode) ? "我的收藏" : MainActivity.MODE_CUSTOM.equals(this.mode) ? "筛选刷题" : "全部题目";
     }
 
     private void restoreQuestionOrder(Bundle bundle) {

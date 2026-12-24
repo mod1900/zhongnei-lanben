@@ -5,7 +5,7 @@
   "apkUrls": [
     "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.38/zhongnei-lanben-1.1.38.apk"
   ],
-  "sha256": "b76b986938c736c62e8669f4d0ed289e921007998ca60f5b89e839e69e766950",
+  "sha256": "180a35ee0a9ec1952de7b763bbc34be220ea86868faeab293cd9526f2e7d5e99",
   "sizeBytes": 877451,
   "notes": "v1.1.38 新增「筛选刷题」答题卡页：题型（单选/多选/判断/填空/名词解释/简答/问答/病案）与分类（未做/做错/收藏/已做）多选并集，叠加难度、练习/背题模式与题号随机；6 列题号网格按答对绿、答错红、未答描边标识，底部固定统计正确率/题量/答对/答错，点击题号即按筛选集合进入练习或背题。题库 1778 题与学习记录不变，可直接覆盖安装。",
   "forceUpdate": false
