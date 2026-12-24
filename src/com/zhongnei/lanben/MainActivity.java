@@ -30,6 +30,10 @@ public class MainActivity extends Activity {
     public static final String MODE_RANDOM = "random";
     public static final String MODE_TYPE = "type";
     public static final String MODE_WRONG = "wrong";
+    public static final String MODE_CUSTOM = "custom";
+    public static final String EXTRA_IDS = "extra_ids";
+    public static final String EXTRA_SHUFFLE = "extra_shuffle";
+    public static final String EXTRA_START = "extra_start";
     private View continueCard;
     private ProgressBar headerProgress;
     private TextView tvHeaderProgress;
@@ -165,7 +169,7 @@ public class MainActivity extends Activity {
     }
 
     private String sessionScope(QuizSessionStore.Summary summary) {
-        return "disease".equals(summary.mode) ? summary.disease : "chapter".equals(summary.mode) ? summary.chapter : MODE_TYPE.equals(summary.mode) ? typeLabel(summary.questionType) : MODE_WRONG.equals(summary.mode) ? "错题本" : MODE_FAV.equals(summary.mode) ? "我的收藏" : "随机刷题";
+        return "disease".equals(summary.mode) ? summary.disease : "chapter".equals(summary.mode) ? summary.chapter : MODE_TYPE.equals(summary.mode) ? typeLabel(summary.questionType) : MODE_WRONG.equals(summary.mode) ? "错题本" : MODE_FAV.equals(summary.mode) ? "我的收藏" : MODE_CUSTOM.equals(summary.mode) ? "筛选刷题" : "随机刷题";
     }
 
     public void openTypePicker() {
@@ -299,6 +303,12 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View view) {
                 MainActivity.this.openTypePicker();
+            }
+        }), UI.match(this, 10));
+        linearLayout.addView(featureCard("筛", UI.PRIMARY_SOFT, "筛选刷题", "题型 · 分类 · 难度自由组合", null, new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                MainActivity.this.startActivity(new Intent(MainActivity.this, BoardActivity.class));
             }
         }), UI.match(this, 10));
         linearLayout.addView(UI.sectionTitle(this, "章节题库"), UI.match(this, 24));

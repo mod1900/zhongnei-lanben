@@ -18,7 +18,11 @@ import android.widget.Toast;
 import com.zhongnei.lanben.Sheet;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 public class ReviewActivity extends Activity {
     private static final String[] LABELS = {"A", "B", "C", "D", "E"};
@@ -81,6 +85,8 @@ public class ReviewActivity extends Activity {
         }
         if (bundle != null) {
             this.index = bundle.getInt("index", 0);
+        } else {
+            this.index = getIntent().getIntExtra(MainActivity.EXTRA_START, 0);
         }
         this.index = Math.max(0, Math.min(this.index, this.questions.size() - 1));
         ScrollView scrollView = new ScrollView(this);
@@ -326,6 +332,20 @@ public class ReviewActivity extends Activity {
     }
 
     private void buildQuestionList() {
+        if (MainActivity.MODE_CUSTOM.equals(this.mode)) {
+            Set<String> idSet = new HashSet<>();
+            int[] ids = getIntent().getIntArrayExtra(MainActivity.EXTRA_IDS);
+            if (ids != null) {
+                for (int id : ids) {
+                    idSet.add(String.valueOf(id));
+                }
+            }
+            this.questions = new ArrayList(QuestionBank.collectByIds(idSet));
+            if (getIntent().getBooleanExtra(MainActivity.EXTRA_SHUFFLE, false)) {
+                Collections.shuffle(this.questions, new Random());
+            }
+            return;
+        }
         if ("disease".equals(this.mode)) {
             this.questions = new ArrayList(QuestionBank.getByDisease(this.disease));
             return;

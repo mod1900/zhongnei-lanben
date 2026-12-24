@@ -1,0 +1,137 @@
+package com.zhongnei.lanben;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Pure-Java checks for the board filter engine: multi-select union, cross-row AND, stats. */
+public final class BoardFilterTest {
+    private static int assertions;
+
+    public static void main(String[] args) {
+        List<Question> all = QuestionBank.getAll();
+        check(all.size() == 1778, "题库总数 1778");
+
+        Set<String> done = new HashSet<>();
+        Set<String> wrong = new HashSet<>();
+        Set<String> fav = new HashSet<>();
+
+        List<Question> single = pick(all, Question.SINGLE);
+        List<Question> judge = pick(all, Question.JUDGE);
+        List<Question> caseQ = pick(all, Question.CASE);
+        check(single.size() > 100, "单选题样本充足");
+        check(judge.size() > 10, "判断题样本充足");
+
+        // 用前若干题构造作答 / 收藏状态
+        for (int i = 0; i < 20; i++) {
+            done.add(String.valueOf(single.get(i).id));
+        }
+        for (int i = 0; i < 8; i++) {
+            wrong.add(String.valueOf(single.get(i).id));
+        }
+        for (int i = 15; i < 25; i++) {
+            fav.add(String.valueOf(single.get(i).id));
+        }
+
+        // 题型单选：只保留单选
+        BoardFilter onlySingle = new BoardFilter(set(Question.SINGLE), new HashSet<String>(), -1);
+        List<Question> r1 = BoardFilter.apply(all, onlySingle, done, wrong, fav);
+        check(r1.size() == single.size(), "单选题型过滤后数量与题库一致");
+        for (Question q : r1) {
+            check(Question.SINGLE.equals(q.type), "结果全部为单选题");
+        }
+
+        // 题型多选并集：单选 + 判断
+        BoardFilter singleOrJudge = new BoardFilter(set(Question.SINGLE, Question.JUDGE), new HashSet<String>(), -1);
+        List<Question> r2 = BoardFilter.apply(all, singleOrJudge, done, wrong, fav);
+        check(r2.size() == single.size() + judge.size(), "题型多选取并集");
+        for (Question q : r2) {
+            check(Question.SINGLE.equals(q.type) || Question.JUDGE.equals(q.type), "结果落在并集内");
+        }
+
+        // 分类多选并集：做错 + 收藏
+        Set<String> cats = new LinkedHashSet<>();
+        cats.add(BoardFilter.CAT_WRONG);
+        cats.add(BoardFilter.CAT_FAV);
+        BoardFilter wrongOrFav = new BoardFilter(new HashSet<String>(), cats, -1);
+        List<Question> r3 = BoardFilter.apply(all, wrongOrFav, done, wrong, fav);
+        for (Question q : r3) {
+            check(wrong.contains(String.valueOf(q.id)) || fav.contains(String.valueOf(q.id)),
+                    "分类多选结果为做错或收藏");
+        }
+        check(r3.size() >= wrong.size() + fav.size() - overlap(wrong, fav), "分类并集数量不小于并集");
+
+        // 跨行交集：单选 且 做错
+        BoardFilter singleAndWrong = new BoardFilter(set(Question.SINGLE), set(BoardFilter.CAT_WRONG), -1);
+        List<Question> r4 = BoardFilter.apply(all, singleAndWrong, done, wrong, fav);
+        check(r4.size() == wrong.size(), "题型与分类跨行取交集");
+        for (Question q : r4) {
+            check(Question.SINGLE.equals(q.type) && wrong.contains(String.valueOf(q.id)), "交集结果正确");
+        }
+
+        // 难度过滤：3 星
+        BoardFilter diff3 = new BoardFilter(new HashSet<String>(), new HashSet<String>(), 3);
+        List<Question> r5 = BoardFilter.apply(all, diff3, done, wrong, fav);
+        check(r5.size() > 100, "3 星题样本充足");
+        for (Question q : r5) {
+            check(q.difficulty == 3, "结果全部为 3 星");
+        }
+
+        // 空结果：病案 + 做错（病案未做错任何题）
+        BoardFilter empty = new BoardFilter(set(Question.CASE), set(BoardFilter.CAT_WRONG), -1);
+        List<Question> r6 = BoardFilter.apply(all, empty, done, wrong, fav);
+        check(r6.isEmpty(), "无匹配题目时空结果");
+
+        // 统计口径：未答为 0 时正确率 0；已答 = 对 + 错
+        BoardFilter.Stats s0 = BoardFilter.stats(new ArrayList<Question>(), done, wrong);
+        check(s0.total == 0 && s0.answered == 0 && s0.wrong == 0 && s0.correct == 0, "空集合统计为 0");
+        check(Math.abs(s0.accuracy()) < 1e-9, "未答题正确率为 0");
+
+        List<Question> answeredPool = new ArrayList<>(single.subList(0, 20));
+        BoardFilter.Stats s1 = BoardFilter.stats(answeredPool, done, wrong);
+        check(s1.total == 20, "统计总数");
+        check(s1.answered == 20, "已答 20");
+        check(s1.wrong == 8, "答错 8");
+        check(s1.correct == 12, "答对 12");
+        check(Math.abs(s1.accuracy() - 60.0) < 1e-9, "正确率 12/20 = 60.0%");
+
+        System.out.println("BoardFilterTest 通过，断言 " + assertions + " 条");
+    }
+
+    private static List<Question> pick(List<Question> all, String type) {
+        List<Question> out = new ArrayList<>();
+        for (Question q : all) {
+            if (type.equals(q.type)) {
+                out.add(q);
+            }
+        }
+        return out;
+    }
+
+    private static Set<String> set(String... keys) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String k : keys) {
+            out.add(k);
+        }
+        return out;
+    }
+
+    private static int overlap(Set<String> a, Set<String> b) {
+        int n = 0;
+        for (String s : a) {
+            if (b.contains(s)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static void check(boolean cond, String message) {
+        assertions++;
+        if (!cond) {
+            throw new IllegalStateException("BoardFilterTest 失败：" + message);
+        }
+    }
+}

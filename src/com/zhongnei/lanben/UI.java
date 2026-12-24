@@ -223,6 +223,27 @@ public final class UI {
         return textView;
     }
 
+    /** 筛选胶囊：选中态为强调色实心白字，未选为浅底次色文字。 */
+    public static TextView filterChip(Context context, String text, boolean selected) {
+        TextView textView = new TextView(context);
+        textView.setText(text);
+        textView.setTypeface(Typeface.DEFAULT_BOLD);
+        textView.setTextSize(13.0f);
+        textView.setGravity(17);
+        textView.setMinHeight(dp(context, 40.0f));
+        textView.setClickable(true);
+        textView.setFocusable(true);
+        textView.setPadding(dp(context, 13.0f), dp(context, 9.0f), dp(context, 13.0f), dp(context, 9.0f));
+        if (selected) {
+            textView.setTextColor(-1);
+            textView.setBackground(pressable(rounded(ACCENT, 99.0f, context), rounded(ACCENT_DEEP, 99.0f, context)));
+        } else {
+            textView.setTextColor(TEXT_SUB);
+            textView.setBackground(pressable(rounded(SURFACE_MUTED, 99.0f, context), rounded(MINT, 99.0f, context)));
+        }
+        return textView;
+    }
+
     /** 统计条里的竖分隔线。 */
     public static View statDivider(Context context) {
         View view = new View(context);

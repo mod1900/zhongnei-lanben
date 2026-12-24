@@ -126,6 +126,10 @@ public final class Store {
         return favSet(context).contains(key(i));
     }
 
+    public static Set<String> getDoneSet(Context context) {
+        return new HashSet(doneSet(context));
+    }
+
     public static Set<String> getWrongSet(Context context) {
         return new HashSet(wrongSet(context));
     }

@@ -25,8 +25,10 @@ import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 public class QuizActivity extends Activity {
@@ -155,6 +157,10 @@ public class QuizActivity extends Activity {
             toast("该范围暂无题目");
             finish();
             return;
+        }
+        if (bundle == null) {
+            int start = getIntent().getIntExtra(MainActivity.EXTRA_START, 0);
+            this.index = Math.max(0, Math.min(start, this.questions.size() - 1));
         }
         int size = this.questions.size();
         this.doneFlags = new boolean[size];
@@ -513,6 +519,20 @@ public class QuizActivity extends Activity {
     }
 
     private void buildQuestionList() {
+        if (MainActivity.MODE_CUSTOM.equals(this.mode)) {
+            Set<String> idSet = new HashSet<>();
+            int[] ids = getIntent().getIntArrayExtra(MainActivity.EXTRA_IDS);
+            if (ids != null) {
+                for (int id : ids) {
+                    idSet.add(String.valueOf(id));
+                }
+            }
+            this.questions = new ArrayList(QuestionBank.collectByIds(idSet));
+            if (getIntent().getBooleanExtra(MainActivity.EXTRA_SHUFFLE, false)) {
+                Collections.shuffle(this.questions, new Random());
+            }
+            return;
+        }
         if ("disease".equals(this.mode)) {
             this.questions = new ArrayList(QuestionBank.getByDisease(this.disease));
             return;
