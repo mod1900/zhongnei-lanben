@@ -97,6 +97,58 @@ public final class BoardFilterTest {
         check(s1.correct == 12, "答对 12");
         check(Math.abs(s1.accuracy() - 60.0) < 1e-9, "正确率 12/20 = 60.0%");
 
+        // 斩题维度：已斩 / 未斩互补，且与其它行取交集
+        Set<String> mastered = new HashSet<>();
+        for (int i = 0; i < 10; i++) {
+            mastered.add(String.valueOf(single.get(i).id));
+        }
+        BoardFilter masteredOnly = new BoardFilter(new HashSet<String>(), new HashSet<String>(), -1,
+                BoardFilter.MASTER_YES);
+        List<Question> m1 = BoardFilter.apply(all, masteredOnly, done, wrong, fav, mastered);
+        check(m1.size() == mastered.size(), "已斩筛选只保留已斩题目");
+        for (Question q : m1) {
+            check(mastered.contains(String.valueOf(q.id)), "已斩结果均在已斩集合内");
+        }
+
+        BoardFilter notMastered = new BoardFilter(new HashSet<String>(), new HashSet<String>(), -1,
+                BoardFilter.MASTER_NO);
+        List<Question> m2 = BoardFilter.apply(all, notMastered, done, wrong, fav, mastered);
+        check(m2.size() == all.size() - mastered.size(), "未斩筛选为全库减去已斩");
+
+        BoardFilter masteredAndWrong = new BoardFilter(new HashSet<String>(), set(BoardFilter.CAT_WRONG), -1,
+                BoardFilter.MASTER_YES);
+        List<Question> m3 = BoardFilter.apply(all, masteredAndWrong, done, wrong, fav, mastered);
+        check(m3.size() == 8, "已斩 且 做错 = 前 8 题");
+        for (Question q : m3) {
+            check(mastered.contains(String.valueOf(q.id)) && wrong.contains(String.valueOf(q.id)), "斩题与分类交集正确");
+        }
+
+        // 空集合下按题型过滤：区间限定后（如病种）数量只减不增
+        BoardFilter caseOnly = new BoardFilter(set(Question.CASE), new HashSet<String>(), -1);
+        check(BoardFilter.apply(all, caseOnly, done, wrong, fav, mastered).size() == caseQ.size(), "病案题型数量一致");
+
+        // 章节范围：脾胃病证（含 7 个病种），筛选结果始终落在本章内
+        List<Question> chapterScope = new ArrayList<>(QuestionBank.getByChapter("脾胃病证"));
+        int chapterTotal = chapterScope.size();
+        check(chapterTotal == QuestionBank.chapterCount("脾胃病证") && chapterTotal > 100, "章节题量与题库索引一致");
+        BoardFilter chapterAll = new BoardFilter(new HashSet<String>(), new HashSet<String>(), -1);
+        check(BoardFilter.apply(chapterScope, chapterAll, done, wrong, fav, mastered).size() == chapterTotal, "章节范围默认全部");
+        BoardFilter chapterSingle = new BoardFilter(set(Question.SINGLE), new HashSet<String>(), -1);
+        List<Question> cs = BoardFilter.apply(chapterScope, chapterSingle, done, wrong, fav, mastered);
+        check(cs.size() > 0 && cs.size() < chapterTotal, "章节内单选为章节子集");
+        for (Question q : cs) {
+            check("脾胃病证".equals(q.chapter) && Question.SINGLE.equals(q.type), "章节内结果均属于本章且为单选");
+        }
+        int expectedChapterWrong = 0;
+        for (Question q : chapterScope) {
+            if (wrong.contains(String.valueOf(q.id))) {
+                expectedChapterWrong++;
+            }
+        }
+        BoardFilter chapterWrong = new BoardFilter(new HashSet<String>(), set(BoardFilter.CAT_WRONG), -1);
+        check(BoardFilter.apply(chapterScope, chapterWrong, done, wrong, fav, mastered).size() == expectedChapterWrong,
+                "章节内做错筛选数量与集合交集一致");
+
         System.out.println("BoardFilterTest 通过，断言 " + assertions + " 条");
     }
 

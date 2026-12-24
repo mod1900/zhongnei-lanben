@@ -7,8 +7,8 @@ import java.util.Set;
 /**
  * 答题卡筛选引擎：纯 Java，不依赖 Android，便于单元测试。
  *
- * 规则：题型、分类为多选并集；难度、模式、乱序属于单选（不在本引擎内）；
- * 不同筛选行之间取交集（AND）。题目状态集合由调用方从 Store 注入。
+ * 规则：题型、分类为多选并集；斩题、难度为单选；不同筛选行之间取交集（AND）。
+ * 题目状态集合（已做 / 错题 / 收藏 / 已斩）由调用方从 Store 注入。
  */
 final class BoardFilter {
 
@@ -17,16 +17,27 @@ final class BoardFilter {
     public static final String CAT_WRONG = "wrong";
     public static final String CAT_FAV = "fav";
 
+    public static final int MASTER_ALL = -1;
+    public static final int MASTER_NO = 0;
+    public static final int MASTER_YES = 1;
+
     /** 空集合表示「全部」。 */
     public final Set<String> types;
     public final Set<String> categories;
     /** -1 表示全部；1/2/3 对应难度星级。 */
     public final int difficulty;
+    /** MASTER_ALL / MASTER_NO / MASTER_YES。 */
+    public final int mastered;
 
     BoardFilter(Set<String> types, Set<String> categories, int difficulty) {
+        this(types, categories, difficulty, MASTER_ALL);
+    }
+
+    BoardFilter(Set<String> types, Set<String> categories, int difficulty, int mastered) {
         this.types = types;
         this.categories = categories;
         this.difficulty = difficulty;
+        this.mastered = mastered;
     }
 
     private static String key(int i) {
@@ -35,6 +46,12 @@ final class BoardFilter {
 
     public static List<Question> apply(List<Question> all, BoardFilter filter,
                                        Set<String> done, Set<String> wrong, Set<String> fav) {
+        return apply(all, filter, done, wrong, fav, new java.util.HashSet<String>());
+    }
+
+    public static List<Question> apply(List<Question> all, BoardFilter filter,
+                                       Set<String> done, Set<String> wrong, Set<String> fav,
+                                       Set<String> masteredSet) {
         List<Question> out = new ArrayList<>();
         for (Question question : all) {
             if (filter.types != null && !filter.types.isEmpty() && !filter.types.contains(question.type)) {
@@ -63,6 +80,15 @@ final class BoardFilter {
             }
             if (filter.difficulty >= 0 && question.difficulty != filter.difficulty) {
                 continue;
+            }
+            if (filter.mastered != MASTER_ALL) {
+                boolean isMastered = masteredSet.contains(key(question.id));
+                if (filter.mastered == MASTER_YES && !isMastered) {
+                    continue;
+                }
+                if (filter.mastered == MASTER_NO && isMastered) {
+                    continue;
+                }
             }
             out.add(question);
         }

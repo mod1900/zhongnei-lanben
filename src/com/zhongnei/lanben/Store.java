@@ -12,6 +12,7 @@ public final class Store {
     private static final String PREF_LEGAL = "zhongnei_lanben_legal";
     private static Set<String> doneCache;
     private static Set<String> favCache;
+    private static Set<String> masteredCache;
     private static SharedPreferences sp;
     private static Set<String> wrongCache;
     private static final String[] KEY_CACHE = new String[2048];
@@ -74,6 +75,13 @@ public final class Store {
         return doneCache;
     }
 
+    private static Set<String> masteredSet(Context context) {
+        if (masteredCache == null) {
+            masteredCache = new HashSet(get(context).getStringSet("mastered_set", new HashSet()));
+        }
+        return masteredCache;
+    }
+
     public static void record(Context context, int i, boolean z) {
         SharedPreferences.Editor editorEdit = get(context).edit();
         String strKey = key(i);
@@ -86,18 +94,28 @@ public final class Store {
             if (setWrongSet.remove(strKey)) {
                 editorEdit.putStringSet("wrong_set", copyOf(setWrongSet));
             }
-            int iCorrectCount = correctCount(context) + 1;
-            correctCountCache = iCorrectCount;
-            editorEdit.putInt("correct_count", iCorrectCount);
         } else {
             if (setWrongSet.add(strKey)) {
                 editorEdit.putStringSet("wrong_set", copyOf(setWrongSet));
             }
         }
-        int iAnswerCount = answerCount(context) + 1;
-        answerCountCache = iAnswerCount;
-        editorEdit.putInt("answer_count", iAnswerCount);
+        // 统计口径与答题卡一致：作答数 = 已做题数，答对数 = 已做题中最近一次答对的题数。
+        syncCounters(context, editorEdit, setDoneSet, setWrongSet);
         editorEdit.apply();
+    }
+
+    /** 按当前已做/错题集合重算全局统计，避免重复作答与局部重做后计数漂移。 */
+    private static void syncCounters(Context context, SharedPreferences.Editor editor, Set<String> done, Set<String> wrong) {
+        int correct = 0;
+        for (String str : done) {
+            if (!wrong.contains(str)) {
+                correct++;
+            }
+        }
+        correctCountCache = correct;
+        answerCountCache = done.size();
+        editor.putInt("correct_count", correct);
+        editor.putInt("answer_count", done.size());
     }
 
     /** SharedPreferences 会持有传入集合的引用，必须交出副本，避免之后修改缓存时写入脏数据。 */
@@ -136,6 +154,54 @@ public final class Store {
 
     public static Set<String> getFavSet(Context context) {
         return new HashSet(favSet(context));
+    }
+
+    /** 斩题：手动标记为已掌握，独立于对错，也不影响收藏。 */
+    public static void toggleMastered(Context context, int i) {
+        Set<String> set = masteredSet(context);
+        String strKey = key(i);
+        if (!set.remove(strKey)) {
+            set.add(strKey);
+        }
+        get(context).edit().putStringSet("mastered_set", copyOf(set)).apply();
+    }
+
+    public static boolean isMastered(Context context, int i) {
+        return masteredSet(context).contains(key(i));
+    }
+
+    public static Set<String> getMasteredSet(Context context) {
+        return new HashSet(masteredSet(context));
+    }
+
+    public static int masteredCount(Context context) {
+        return masteredSet(context).size();
+    }
+
+    /**
+     * 重做：仅清除给定题号的作答记录（done / wrong），不取消收藏、不清除斩题标记。
+     * 同时按剩余集合重算全局统计，保证各页面数字一致。
+     */
+    public static void resetAnswers(Context context, int[] ids) {
+        if (ids == null || ids.length == 0) {
+            return;
+        }
+        Set<String> done = doneSet(context);
+        Set<String> wrong = wrongSet(context);
+        boolean changed = false;
+        for (int id : ids) {
+            String strKey = key(id);
+            changed |= done.remove(strKey);
+            changed |= wrong.remove(strKey);
+        }
+        if (!changed) {
+            return;
+        }
+        SharedPreferences.Editor editor = get(context).edit();
+        editor.putStringSet("done_set", copyOf(done));
+        editor.putStringSet("wrong_set", copyOf(wrong));
+        syncCounters(context, editor, done, wrong);
+        editor.apply();
     }
 
     public static int wrongCount(Context context) {
@@ -192,6 +258,7 @@ public final class Store {
         favCache = null;
         wrongCache = null;
         doneCache = null;
+        masteredCache = null;
         correctCountCache = -1;
         answerCountCache = -1;
     }

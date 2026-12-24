@@ -40,7 +40,7 @@ public class ChapterListActivity extends Activity {
                 i++;
             } else {
                 TextView textView = new TextView(this);
-                textView.setText("点击病种可选择答题或背题；点击大类右上角可练习整章");
+                textView.setText("点击病种或「整章练习」进入答题卡，可按斩题、题型、分类、难度筛选后点题号刷题");
                 textView.setTextColor(UI.TEXT_FAINT);
                 textView.setTextSize(11.5f);
                 textView.setGravity(17);
@@ -176,28 +176,8 @@ public class ChapterListActivity extends Activity {
             toast("该范围暂无题目");
             return;
         }
-        ArrayList arrayList = new ArrayList();
-        arrayList.add(new Sheet.Item("答", UI.ACCENT, "开始答题", "作答后查看解析", iDiseaseCount + " 题"));
-        arrayList.add(new Sheet.Item("背", UI.BLUE, "背题模式", "直接看答案与解析", iDiseaseCount + " 题"));
-        Sheet.list(this, str3, iDiseaseCount + " 题 · 共两种练习方式", arrayList, new Sheet.OnPick() {
-            @Override
-            public void onPick(int i) {
-                String str4 = z ? "disease" : "chapter";
-                if (i == 0) {
-                    ChapterListActivity chapterListActivity = ChapterListActivity.this;
-                    chapterListActivity.startActivity(QuizActivity.newSessionIntent(chapterListActivity, str4, str, str2));
-                    return;
-                }
-                Intent intent = new Intent(ChapterListActivity.this, (Class<?>) ReviewActivity.class);
-                intent.putExtra(MainActivity.EXTRA_MODE, str4);
-                if (z) {
-                    intent.putExtra("disease", str2);
-                } else {
-                    intent.putExtra("chapter", str);
-                }
-                ChapterListActivity.this.startActivity(intent);
-            }
-        });
+        // 直接进入该范围的答题卡筛选页：可按斩题 / 题型 / 分类 / 难度 / 模式 / 乱序筛选，再点题号刷题。
+        startActivity(BoardActivity.intent(this, z ? null : str, z ? str2 : null));
     }
 
     private LinearLayout buildBottomBar() {
@@ -227,8 +207,7 @@ public class ChapterListActivity extends Activity {
         linearLayout.addView(navItem("刷题", false, new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                ChapterListActivity chapterListActivity = ChapterListActivity.this;
-                chapterListActivity.startActivity(QuizActivity.newSessionIntent(chapterListActivity, MainActivity.MODE_RANDOM, null, null));
+                ChapterListActivity.this.startActivity(BoardActivity.intent(ChapterListActivity.this, null, null));
             }
         }), UI.weight(this, 1.0f, 0));
         return linearLayout;

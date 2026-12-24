@@ -1941,6 +1941,26 @@ public final class QuestionBank {
         return null;
     }
 
+    /** 按给定题号顺序返回题目（跳过无效/重复题号），供答题卡网格顺序与练习队列保持一致。 */
+    public static List<Question> collectOrdered(int[] ids) {
+        ArrayList arrayList = new ArrayList();
+        if (ids == null || ids.length == 0) {
+            return arrayList;
+        }
+        boolean[] seen = new boolean[ALL.size() + 1];
+        for (int id : ids) {
+            if (id <= 0 || id >= seen.length || seen[id]) {
+                continue;
+            }
+            Question question = byId(id);
+            if (question != null) {
+                seen[id] = true;
+                arrayList.add(question);
+            }
+        }
+        return arrayList;
+    }
+
     public static List<Question> collectByIds(Set<String> set) {
         ArrayList arrayList = new ArrayList();
         if (set == null || set.isEmpty()) {

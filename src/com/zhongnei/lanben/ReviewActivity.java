@@ -46,6 +46,7 @@ public class ReviewActivity extends Activity {
     private TextView tvAnswerTitle;
     private TextView tvChapter;
     private TextView tvFav;
+    private TextView tvSlash;
     private TextView tvProgress;
     private TextView tvStem;
     private TextView tvTypeBadge;
@@ -301,6 +302,30 @@ public class ReviewActivity extends Activity {
             }
         });
         linearLayout2.addView(this.tvFav);
+        TextView textViewSlash = new TextView(this);
+        this.tvSlash = textViewSlash;
+        textViewSlash.setText("斩");
+        textViewSlash.setTextSize(12.5f);
+        textViewSlash.setTypeface(Typeface.DEFAULT_BOLD);
+        textViewSlash.setGravity(17);
+        textViewSlash.setPadding(UI.dp(this, 11.0f), UI.dp(this, 5.0f), UI.dp(this, 11.0f), UI.dp(this, 5.0f));
+        textViewSlash.setMinHeight(UI.dp(this, 34.0f));
+        textViewSlash.setMinWidth(UI.dp(this, 44.0f));
+        textViewSlash.setClickable(true);
+        textViewSlash.setFocusable(true);
+        textViewSlash.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Question question = (Question) ReviewActivity.this.questions.get(ReviewActivity.this.index);
+                Store.toggleMastered(ReviewActivity.this, question.id);
+                boolean zIsMastered = Store.isMastered(ReviewActivity.this, question.id);
+                ReviewActivity.this.renderSlash(zIsMastered);
+                ReviewActivity.this.toast(zIsMastered ? "已斩：标记为已掌握" : "已取消斩题标记");
+            }
+        });
+        LinearLayout.LayoutParams slashLp = new LinearLayout.LayoutParams(-2, -2);
+        slashLp.leftMargin = UI.dp(this, 4.0f);
+        linearLayout2.addView(textViewSlash, slashLp);
         linearLayout.addView(linearLayout2);
         this.progressBar = UI.horizontalProgress(this);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, UI.dp(this, 6.0f));
@@ -331,16 +356,27 @@ public class ReviewActivity extends Activity {
         return rowLayoutRow;
     }
 
+    /** 背题页顶栏「斩」按钮：未斩为浅绿胶囊，已斩为强调色实心。 */
+    private void renderSlash(boolean mastered) {
+        if (this.tvSlash == null) {
+            return;
+        }
+        if (mastered) {
+            this.tvSlash.setText("已斩");
+            this.tvSlash.setTextColor(-1);
+            this.tvSlash.setBackground(UI.rounded(UI.ACCENT, 99.0f, this));
+        } else {
+            this.tvSlash.setText("斩");
+            this.tvSlash.setTextColor(UI.PRIMARY);
+            this.tvSlash.setBackground(UI.pressable(UI.rounded(UI.MINT, 99.0f, this),
+                    UI.rounded(UI.MINT_DEEP, 99.0f, this)));
+        }
+    }
+
     private void buildQuestionList() {
         if (MainActivity.MODE_CUSTOM.equals(this.mode)) {
-            Set<String> idSet = new HashSet<>();
             int[] ids = getIntent().getIntArrayExtra(MainActivity.EXTRA_IDS);
-            if (ids != null) {
-                for (int id : ids) {
-                    idSet.add(String.valueOf(id));
-                }
-            }
-            this.questions = new ArrayList(QuestionBank.collectByIds(idSet));
+            this.questions = new ArrayList(QuestionBank.collectOrdered(ids));
             if (getIntent().getBooleanExtra(MainActivity.EXTRA_SHUFFLE, false)) {
                 Collections.shuffle(this.questions, new Random());
             }
@@ -404,6 +440,7 @@ public class ReviewActivity extends Activity {
         this.tvChapter.setText(question.chapter + " / " + question.disease + " · " + STAR[question.difficulty < 0 ? 0 : question.difficulty > 5 ? 5 : question.difficulty]);
         this.tvStem.setText(question.stem);
         this.tvFav.setText(Store.isFav(this, question.id) ? "★" : "☆");
+        renderSlash(Store.isMastered(this, question.id));
         for (int i = 0; i < 5; i++) {
             this.optRows[i].setVisibility(8);
         }

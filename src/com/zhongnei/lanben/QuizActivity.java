@@ -40,6 +40,7 @@ public class QuizActivity extends Activity {
     private Question analysisQuestion;
     private boolean answered;
     private TextView btnFav;
+    private TextView btnSlash;
     private TextView btnMastered;
     private TextView btnNext;
     private TextView btnNotMastered;
@@ -466,6 +467,30 @@ public class QuizActivity extends Activity {
             }
         });
         linearLayout2.addView(this.btnFav);
+        TextView textViewSlash = new TextView(this);
+        this.btnSlash = textViewSlash;
+        textViewSlash.setText("斩");
+        textViewSlash.setTextSize(12.5f);
+        textViewSlash.setTypeface(Typeface.DEFAULT_BOLD);
+        textViewSlash.setGravity(17);
+        textViewSlash.setPadding(UI.dp(this, 11.0f), UI.dp(this, 5.0f), UI.dp(this, 11.0f), UI.dp(this, 5.0f));
+        textViewSlash.setMinHeight(UI.dp(this, 34.0f));
+        textViewSlash.setMinWidth(UI.dp(this, 44.0f));
+        textViewSlash.setClickable(true);
+        textViewSlash.setFocusable(true);
+        textViewSlash.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Question question = (Question) QuizActivity.this.questions.get(QuizActivity.this.index);
+                Store.toggleMastered(QuizActivity.this, question.id);
+                boolean zIsMastered = Store.isMastered(QuizActivity.this, question.id);
+                QuizActivity.this.renderSlash(zIsMastered);
+                QuizActivity.this.toast(zIsMastered ? "已斩：标记为已掌握" : "已取消斩题标记");
+            }
+        });
+        LinearLayout.LayoutParams slashLp = new LinearLayout.LayoutParams(-2, -2);
+        slashLp.leftMargin = UI.dp(this, 4.0f);
+        linearLayout2.addView(textViewSlash, slashLp);
         linearLayout.addView(linearLayout2);
         this.progressBar = UI.horizontalProgress(this);
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(-1, UI.dp(this, 6.0f));
@@ -496,6 +521,23 @@ public class QuizActivity extends Activity {
         }
     }
 
+    /** 顶栏「斩」按钮：未斩为浅绿描边胶囊，已斩为强调色实心。 */
+    private void renderSlash(boolean mastered) {
+        if (this.btnSlash == null) {
+            return;
+        }
+        if (mastered) {
+            this.btnSlash.setText("已斩");
+            this.btnSlash.setTextColor(-1);
+            this.btnSlash.setBackground(UI.rounded(UI.ACCENT, 99.0f, this));
+        } else {
+            this.btnSlash.setText("斩");
+            this.btnSlash.setTextColor(UI.PRIMARY);
+            this.btnSlash.setBackground(UI.pressable(UI.rounded(UI.MINT, 99.0f, this),
+                    UI.rounded(UI.MINT_DEEP, 99.0f, this)));
+        }
+    }
+
     private RowLayout buildMetaRow() {
         RowLayout rowLayoutRow = UI.row(this);
         TextView textViewBadge = UI.badge(this, "", UI.BLUE_BG, UI.BLUE, 11.5f);
@@ -520,14 +562,8 @@ public class QuizActivity extends Activity {
 
     private void buildQuestionList() {
         if (MainActivity.MODE_CUSTOM.equals(this.mode)) {
-            Set<String> idSet = new HashSet<>();
             int[] ids = getIntent().getIntArrayExtra(MainActivity.EXTRA_IDS);
-            if (ids != null) {
-                for (int id : ids) {
-                    idSet.add(String.valueOf(id));
-                }
-            }
-            this.questions = new ArrayList(QuestionBank.collectByIds(idSet));
+            this.questions = new ArrayList(QuestionBank.collectOrdered(ids));
             if (getIntent().getBooleanExtra(MainActivity.EXTRA_SHUFFLE, false)) {
                 Collections.shuffle(this.questions, new Random());
             }
@@ -669,6 +705,7 @@ public class QuizActivity extends Activity {
         textView.setText(sbAppend.append(strArr2[i]).toString());
         this.tvStem.setText(question.stem);
         this.btnFav.setText(Store.isFav(this, question.id) ? "★" : "☆");
+        renderSlash(Store.isMastered(this, question.id));
         this.tvResult.setVisibility(8);
         this.tvAnalysis.setText("");
         this.analysisQuestion = null;
