@@ -17,10 +17,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.BaseAdapter;
-import android.widget.FrameLayout;
-import android.widget.GridView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
@@ -68,12 +66,14 @@ public class BoardActivity extends Activity {
     private long shuffleSeed = 0L;
 
     private List<Question> current = new ArrayList<>();
-    private GridView grid;
+    private ListView listView;
+    private LinearLayout headerBox;
     private TextView statsText;
     private LinearLayout emptyBox;
     private TextView heroCount;
     private BoardAdapter adapter;
     private int cellPx;
+    private int cellGapPx;
 
     private final List<TextView> masterChips = new ArrayList<>();
     private final List<TextView> diffChips = new ArrayList<>();
@@ -104,27 +104,43 @@ public class BoardActivity extends Activity {
         resolveScope();
         restoreFilterState(bundle);
 
-        ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(UI.BG);
-        scrollView.setFillViewport(true);
-        scrollView.setClipToPadding(false);
+        // 按屏宽核算圆形题号直径与列间距：6 列 + 5 个列间距 + 左右页边距必须落在屏宽内，窄屏也不会挤出列外
+        int rowWidth = getResources().getDisplayMetrics().widthPixels - UI.dp(this, 28.0f);
+        int minGap = UI.dp(this, 10.0f);
+        cellPx = Math.min(UI.dp(this, 44.0f), Math.max(UI.dp(this, 32.0f), (rowWidth - minGap * 5) / 6));
+        // 题号直径封顶后剩余宽度均分给列间距，整行与上方卡片左右对齐
+        cellGapPx = Math.max(minGap, (rowWidth - cellPx * 6) / 5);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(UI.dp(this, 14.0f), UI.dp(this, 12.0f), UI.dp(this, 14.0f), UI.dp(this, 16.0f));
+        // 整页用一个 ListView 承载：筛选区作为不回收的头部，题号按「每行 6 题」分行复用，
+        // 题量再大（整章 620 题、全题库 1778 题）也只渲染屏幕内的行，滚动顺滑且能完整翻到最后一道。
+        listView = new ListView(this);
+        listView.setBackgroundColor(UI.BG);
+        listView.setDivider(new ColorDrawable(0));
+        listView.setDividerHeight(UI.dp(this, 12.0f));
+        listView.setSelector(new ColorDrawable(0));
+        listView.setCacheColorHint(0);
+        listView.setVerticalScrollBarEnabled(false);
+        listView.setClipToPadding(false);
+        listView.setPadding(0, 0, 0, UI.dp(this, 18.0f));
 
-        root.addView(buildHeader());
-        root.addView(buildHero(), UI.match(this, 12));
-        root.addView(buildFilterCard(), UI.match(this, 12));
-        root.addView(buildLegend(), UI.match(this, 10));
-        root.addView(buildGrid(), UI.match(this, 6));
-        root.addView(buildEmptyBox());
+        headerBox = new LinearLayout(this);
+        headerBox.setOrientation(LinearLayout.VERTICAL);
+        headerBox.setPadding(UI.dp(this, 14.0f), UI.dp(this, 12.0f), UI.dp(this, 14.0f), UI.dp(this, 2.0f));
+        headerBox.addView(buildHeader());
+        headerBox.addView(buildHero(), UI.match(this, 12));
+        headerBox.addView(buildFilterCard(), UI.match(this, 12));
+        headerBox.addView(buildLegend(), UI.match(this, 10));
+        headerBox.addView(buildEmptyBox());
+
+        listView.addHeaderView(headerBox, null, false);
+        adapter = new BoardAdapter();
+        listView.setAdapter(adapter);
 
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.addView(scrollView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
+        page.setBackgroundColor(UI.BG);
+        page.addView(listView, new LinearLayout.LayoutParams(-1, 0, 1.0f));
         page.addView(buildStatsBar());
-        scrollView.addView(root, new ScrollView.LayoutParams(-1, -2));
         setContentView(page);
     }
 
@@ -579,28 +595,6 @@ public class BoardActivity extends Activity {
         return row;
     }
 
-    private GridView buildGrid() {
-        // 按屏宽核算圆形题号直径，窄屏也不会挤出列外
-        int available = getResources().getDisplayMetrics().widthPixels
-                - UI.dp(this, 28.0f) - UI.dp(this, 8.0f) - UI.dp(this, 50.0f);
-        cellPx = Math.min(UI.dp(this, 44.0f), Math.max(UI.dp(this, 32.0f), available / 6));
-        grid = new GridView(this) {
-            @Override
-            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            }
-        };
-        grid.setNumColumns(6);
-        grid.setStretchMode(2);
-        grid.setVerticalSpacing(UI.dp(this, 12.0f));
-        grid.setHorizontalSpacing(UI.dp(this, 10.0f));
-        grid.setPadding(UI.dp(this, 4.0f), UI.dp(this, 8.0f), UI.dp(this, 4.0f), UI.dp(this, 6.0f));
-        grid.setSelector(new ColorDrawable(0));
-        adapter = new BoardAdapter();
-        grid.setAdapter(adapter);
-        return grid;
-    }
-
     private LinearLayout buildEmptyBox() {
         emptyBox = new LinearLayout(this);
         emptyBox.setOrientation(LinearLayout.VERTICAL);
@@ -668,9 +662,9 @@ public class BoardActivity extends Activity {
         if (heroCount != null) {
             heroCount.setText("共 " + stats.total + " 题");
         }
+        boolean empty = stats.total == 0;
+        emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
         adapter.notifyDataSetChanged();
-        grid.setVisibility(stats.total == 0 ? View.GONE : View.VISIBLE);
-        emptyBox.setVisibility(stats.total == 0 ? View.VISIBLE : View.GONE);
         renderStats(stats);
     }
 
@@ -778,73 +772,116 @@ public class BoardActivity extends Activity {
         Toast.makeText(this, str, 0).show();
     }
 
-    // ---------- 网格适配器 ----------
+    // ---------- 题号行适配器（每行 6 题） ----------
+
+    private static final int COLUMNS = 6;
+    private static final int CELL_IDLE = 0;
+    private static final int CELL_CORRECT = 1;
+    private static final int CELL_WRONG = 2;
 
     private final class BoardAdapter extends BaseAdapter {
         @Override
         public int getCount() {
-            return current.size();
+            return (current.size() + COLUMNS - 1) / COLUMNS;
         }
 
         @Override
         public Object getItem(int position) {
-            return current.get(position);
+            int base = position * COLUMNS;
+            return base < current.size() ? current.get(base) : null;
         }
 
         @Override
         public long getItemId(int position) {
-            return current.get(position).id;
+            return position;
         }
 
         @Override
-        public View getView(final int position, View convertView, ViewGroup parent) {
-            FrameLayout root;
-            TextView cell;
-            if (convertView instanceof FrameLayout && convertView.getTag() instanceof CellHolder) {
-                root = (FrameLayout) convertView;
-                cell = ((CellHolder) convertView.getTag()).number;
+        public View getView(int position, View convertView, ViewGroup parent) {
+            LinearLayout row;
+            RowHolder holder;
+            if (convertView instanceof LinearLayout && convertView.getTag() instanceof RowHolder) {
+                row = (LinearLayout) convertView;
+                holder = (RowHolder) row.getTag();
             } else {
-                root = new FrameLayout(BoardActivity.this);
-                root.setLayoutParams(new AbsListView.LayoutParams(-1, cellPx));
-                cell = new TextView(BoardActivity.this);
-                cell.setGravity(17);
-                cell.setTextSize(14.0f);
-                cell.setTypeface(Typeface.DEFAULT_BOLD);
-                FrameLayout.LayoutParams cellLp = new FrameLayout.LayoutParams(cellPx, cellPx);
-                cellLp.gravity = Gravity.CENTER;
-                root.addView(cell, cellLp);
-                root.setTag(new CellHolder(cell));
-            }
-            final int pos = position;
-            root.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    launch(pos);
+                row = new LinearLayout(BoardActivity.this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_HORIZONTAL);
+                row.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
+                holder = new RowHolder();
+                for (int col = 0; col < COLUMNS; col++) {
+                    TextView cell = new TextView(BoardActivity.this);
+                    cell.setGravity(Gravity.CENTER);
+                    cell.setTextSize(14.0f);
+                    cell.setTypeface(Typeface.DEFAULT_BOLD);
+                    LinearLayout.LayoutParams cellLp = new LinearLayout.LayoutParams(cellPx, cellPx);
+                    if (col > 0) {
+                        cellLp.leftMargin = cellGapPx;
+                    }
+                    row.addView(cell, cellLp);
+                    holder.cells[col] = cell;
                 }
-            });
-            Question q = current.get(position);
-            cell.setText(String.valueOf(position + 1));
-            boolean done = Store.isDone(BoardActivity.this, q.id);
-            boolean wrong = Store.isWrong(BoardActivity.this, q.id);
-            if (done && wrong) {
-                cell.setBackground(UI.rounded(UI.WRONG, 99.0f, BoardActivity.this));
-                cell.setTextColor(-1);
-            } else if (done) {
-                cell.setBackground(UI.rounded(UI.CORRECT, 99.0f, BoardActivity.this));
-                cell.setTextColor(-1);
-            } else {
-                cell.setBackground(UI.rounded(UI.SURFACE_MUTED, 99.0f, BoardActivity.this));
-                cell.setTextColor(UI.TEXT_SUB);
+                row.setTag(holder);
             }
-            return root;
+            int base = position * COLUMNS;
+            for (int col = 0; col < COLUMNS; col++) {
+                final TextView cell = holder.cells[col];
+                final int index = base + col;
+                if (index < current.size()) {
+                    Question q = current.get(index);
+                    cell.setVisibility(View.VISIBLE);
+                    cell.setText(String.valueOf(index + 1));
+                    int state = formatState(q);
+                    if (holder.states[col] != state) {
+                        // 状态不变不重设背景，滚动复用零分配
+                        if (state == CELL_WRONG) {
+                            cell.setBackground(UI.rounded(UI.WRONG, 99.0f, BoardActivity.this));
+                            cell.setTextColor(-1);
+                        } else if (state == CELL_CORRECT) {
+                            cell.setBackground(UI.rounded(UI.CORRECT, 99.0f, BoardActivity.this));
+                            cell.setTextColor(-1);
+                        } else {
+                            cell.setBackground(UI.rounded(UI.SURFACE_MUTED, 99.0f, BoardActivity.this));
+                            cell.setTextColor(UI.TEXT_SUB);
+                        }
+                        holder.states[col] = state;
+                    }
+                    cell.setClickable(true);
+                    cell.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            launch(index);
+                        }
+                    });
+                } else {
+                    // 末行不足 6 题时保留占位，保证每行的列位置与其他行严格对齐
+                    cell.setVisibility(View.INVISIBLE);
+                    cell.setText("");
+                    cell.setOnClickListener(null);
+                    cell.setClickable(false);
+                    holder.states[col] = -1;
+                }
+            }
+            return row;
         }
     }
 
-    private static final class CellHolder {
-        final TextView number;
+    /** 题号圆底色状态：绿=答对，红=答错，浅灰=未答。 */
+    private int formatState(Question q) {
+        if (!Store.isDone(this, q.id)) {
+            return CELL_IDLE;
+        }
+        return Store.isWrong(this, q.id) ? CELL_WRONG : CELL_CORRECT;
+    }
 
-        CellHolder(TextView number) {
-            this.number = number;
+    private static final class RowHolder {
+        final TextView[] cells = new TextView[COLUMNS];
+        final int[] states = new int[COLUMNS];
+
+        RowHolder() {
+            for (int i = 0; i < COLUMNS; i++) {
+                states[i] = -1;
+            }
         }
     }
 
