@@ -1,12 +1,12 @@
 {
-  "versionCode": 41,
-  "versionName": "1.1.39",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.39/zhongnei-lanben-1.1.39.apk",
+  "versionCode": 42,
+  "versionName": "1.1.40",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.40/zhongnei-lanben-1.1.40.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.39/zhongnei-lanben-1.1.39.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.40/zhongnei-lanben-1.1.40.apk"
   ],
-  "sha256": "9597710e24fbb1efec66518d5d54c16cc11e95b7440475085ed08bab2e528c44",
+  "sha256": "fc91f1ca0442611696feafe224afe8530e87943fe1192542fc5b210be576d294",
   "sizeBytes": 881547,
-  "notes": "v1.1.39 章节刷题直达答题卡：章节页点病种或整章练习，直接进入该范围的答题卡筛选页（斩题/难度/题型/分类/模式/乱序六行筛选 + 6 列题号网格 + 底部正确率统计条 + 重做）；作答页与背题页顶栏新增「斩」按钮。题库 1778 题与既有记录不变，可直接覆盖安装。",
+  "notes": "v1.1.40 修复答题卡题号只显示一行：病种 / 整章答题卡现在可完整滑动查看全部题号（胃痛 86 题、整章 620 题、全题库 1778 题），题号绿对红错浅灰未答与点题号刷题不变。题库与记录不变，可直接覆盖安装。",
   "forceUpdate": false
 }
