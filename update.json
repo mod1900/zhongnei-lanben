@@ -1,12 +1,12 @@
 {
-  "versionCode": 42,
-  "versionName": "1.1.40",
-  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.40/zhongnei-lanben-1.1.40.apk",
+  "versionCode": 43,
+  "versionName": "1.1.41",
+  "apkUrl": "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.41/zhongnei-lanben-1.1.41.apk",
   "apkUrls": [
-    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.40/zhongnei-lanben-1.1.40.apk"
+    "https://github.com/mod1900/zhongnei-lanben/releases/download/v1.1.41/zhongnei-lanben-1.1.41.apk"
   ],
-  "sha256": "fc91f1ca0442611696feafe224afe8530e87943fe1192542fc5b210be576d294",
-  "sizeBytes": 881547,
-  "notes": "v1.1.40 修复答题卡题号只显示一行：病种 / 整章答题卡现在可完整滑动查看全部题号（胃痛 86 题、整章 620 题、全题库 1778 题），题号绿对红错浅灰未答与点题号刷题不变。题库与记录不变，可直接覆盖安装。",
+  "sha256": "10059a1a475cf4b8efb7e6782a35094338b6665445d82ed6de09c66752376bb8",
+  "sizeBytes": 553867,
+  "notes": "v1.1.41 按期末考试题型精简题库：只保留 A1型题 405 题、A2型题 379 题、病例分析题 63 题，共 847 题；删除 A3 病例组、B 型配伍、多选、判断、填空、名词解释、简答、问答共 931 题。保留题目沿用原题号，已有进度 / 错题 / 收藏 / 斩题自动对应原题，已删除题目的旧记录首次启动自动清理；按题型刷题与答题卡题型筛选同步为 A1 / A2 / 病例分析。含 v1.1.40 答题卡题号完整滑动显示修复，可直接覆盖安装。",
   "forceUpdate": false
 }
