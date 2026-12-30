@@ -202,6 +202,39 @@ public final class QuizSessionStore {
         return new Summary(string, sharedPreferencesPrefs.getString("mode", ""), sharedPreferencesPrefs.getString("chapter", ""), sharedPreferencesPrefs.getString("disease", ""), sharedPreferencesPrefs.getString("question_type", ""), clamp(sharedPreferencesPrefs.getInt(KEY_INDEX, 0), 0, i - 1), i, clamp(sharedPreferencesPrefs.getInt(KEY_ANSWERED, 0), 0, i), sharedPreferencesPrefs.getLong(KEY_SAVED_AT, 0L));
     }
 
+    /**
+     * 题库按考试题型裁剪后，若上次答题会话包含已删除题目则直接清除，
+     * 避免首页“继续上次答题”停留在无法恢复的旧会话上。
+     */
+    public static void pruneMissingQuestions(Context context) {
+        SharedPreferences sharedPreferences = prefs(context);
+        if (!sharedPreferences.getBoolean(KEY_ACTIVE, false) || sharedPreferences.getInt(KEY_VERSION, 0) != 2) {
+            return;
+        }
+        int count = sharedPreferences.getInt(KEY_COUNT, 0);
+        String ids = sharedPreferences.getString(KEY_IDS, null);
+        if (count <= 0 || ids == null) {
+            clear(context);
+            return;
+        }
+        String[] parts = ids.split(",", -1);
+        if (parts.length != count) {
+            clear(context);
+            return;
+        }
+        for (String part : parts) {
+            try {
+                if (QuestionBank.byId(Integer.parseInt(part)) == null) {
+                    clear(context);
+                    return;
+                }
+            } catch (NumberFormatException error) {
+                clear(context);
+                return;
+            }
+        }
+    }
+
     public static void clear(Context context) {
         prefs(context).edit().clear().apply();
     }

@@ -12,17 +12,18 @@ public final class BoardFilterTest {
 
     public static void main(String[] args) {
         List<Question> all = QuestionBank.getAll();
-        check(all.size() == 1778, "题库总数 1778");
+        check(all.size() == 847, "题库总数 847");
 
         Set<String> done = new HashSet<>();
         Set<String> wrong = new HashSet<>();
         Set<String> fav = new HashSet<>();
 
-        List<Question> single = pick(all, Question.SINGLE);
-        List<Question> judge = pick(all, Question.JUDGE);
+        List<Question> single = pick(all, Question.A1);
+        List<Question> a2 = pick(all, Question.A2);
         List<Question> caseQ = pick(all, Question.CASE);
-        check(single.size() > 100, "单选题样本充足");
-        check(judge.size() > 10, "判断题样本充足");
+        check(single.size() == 405, "A1型题数量");
+        check(a2.size() == 379, "A2型题数量");
+        check(caseQ.size() == 63, "病例分析题数量");
 
         // 用前若干题构造作答 / 收藏状态
         for (int i = 0; i < 20; i++) {
@@ -35,20 +36,20 @@ public final class BoardFilterTest {
             fav.add(String.valueOf(single.get(i).id));
         }
 
-        // 题型单选：只保留单选
-        BoardFilter onlySingle = new BoardFilter(set(Question.SINGLE), new HashSet<String>(), -1);
+        // 题型单选：只保留 A1
+        BoardFilter onlySingle = new BoardFilter(set(Question.A1), new HashSet<String>(), -1);
         List<Question> r1 = BoardFilter.apply(all, onlySingle, done, wrong, fav);
-        check(r1.size() == single.size(), "单选题型过滤后数量与题库一致");
+        check(r1.size() == single.size(), "A1 型题过滤后数量与题库一致");
         for (Question q : r1) {
-            check(Question.SINGLE.equals(q.type), "结果全部为单选题");
+            check(Question.A1.equals(q.type), "结果全部为 A1 型题");
         }
 
-        // 题型多选并集：单选 + 判断
-        BoardFilter singleOrJudge = new BoardFilter(set(Question.SINGLE, Question.JUDGE), new HashSet<String>(), -1);
+        // 题型多选并集：A1 + A2
+        BoardFilter singleOrJudge = new BoardFilter(set(Question.A1, Question.A2), new HashSet<String>(), -1);
         List<Question> r2 = BoardFilter.apply(all, singleOrJudge, done, wrong, fav);
-        check(r2.size() == single.size() + judge.size(), "题型多选取并集");
+        check(r2.size() == single.size() + a2.size(), "题型多选取并集");
         for (Question q : r2) {
-            check(Question.SINGLE.equals(q.type) || Question.JUDGE.equals(q.type), "结果落在并集内");
+            check(Question.A1.equals(q.type) || Question.A2.equals(q.type), "结果落在并集内");
         }
 
         // 分类多选并集：做错 + 收藏
@@ -63,18 +64,18 @@ public final class BoardFilterTest {
         }
         check(r3.size() >= wrong.size() + fav.size() - overlap(wrong, fav), "分类并集数量不小于并集");
 
-        // 跨行交集：单选 且 做错
-        BoardFilter singleAndWrong = new BoardFilter(set(Question.SINGLE), set(BoardFilter.CAT_WRONG), -1);
+        // 跨行交集：A1 且 做错
+        BoardFilter singleAndWrong = new BoardFilter(set(Question.A1), set(BoardFilter.CAT_WRONG), -1);
         List<Question> r4 = BoardFilter.apply(all, singleAndWrong, done, wrong, fav);
         check(r4.size() == wrong.size(), "题型与分类跨行取交集");
         for (Question q : r4) {
-            check(Question.SINGLE.equals(q.type) && wrong.contains(String.valueOf(q.id)), "交集结果正确");
+            check(Question.A1.equals(q.type) && wrong.contains(String.valueOf(q.id)), "交集结果正确");
         }
 
         // 难度过滤：3 星
         BoardFilter diff3 = new BoardFilter(new HashSet<String>(), new HashSet<String>(), 3);
         List<Question> r5 = BoardFilter.apply(all, diff3, done, wrong, fav);
-        check(r5.size() > 100, "3 星题样本充足");
+        check(r5.size() > 20, "3 星题样本充足");
         for (Question q : r5) {
             check(q.difficulty == 3, "结果全部为 3 星");
         }
@@ -133,11 +134,11 @@ public final class BoardFilterTest {
         check(chapterTotal == QuestionBank.chapterCount("脾胃病证") && chapterTotal > 100, "章节题量与题库索引一致");
         BoardFilter chapterAll = new BoardFilter(new HashSet<String>(), new HashSet<String>(), -1);
         check(BoardFilter.apply(chapterScope, chapterAll, done, wrong, fav, mastered).size() == chapterTotal, "章节范围默认全部");
-        BoardFilter chapterSingle = new BoardFilter(set(Question.SINGLE), new HashSet<String>(), -1);
+        BoardFilter chapterSingle = new BoardFilter(set(Question.A1), new HashSet<String>(), -1);
         List<Question> cs = BoardFilter.apply(chapterScope, chapterSingle, done, wrong, fav, mastered);
-        check(cs.size() > 0 && cs.size() < chapterTotal, "章节内单选为章节子集");
+        check(cs.size() > 0 && cs.size() < chapterTotal, "章节内 A1 型题为章节子集");
         for (Question q : cs) {
-            check("脾胃病证".equals(q.chapter) && Question.SINGLE.equals(q.type), "章节内结果均属于本章且为单选");
+            check("脾胃病证".equals(q.chapter) && Question.A1.equals(q.type), "章节内结果均属于本章且为 A1 型题");
         }
         int expectedChapterWrong = 0;
         for (Question q : chapterScope) {

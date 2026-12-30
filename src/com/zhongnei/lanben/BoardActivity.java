@@ -44,8 +44,7 @@ public class BoardActivity extends Activity {
     private static final String MODE_PRACTICE = "practice";
     private static final String MODE_REVIEW = "review";
 
-    private static final String[] TYPE_KEYS = {Question.SINGLE, Question.MULTI, Question.JUDGE,
-            Question.BLANK, Question.TERM, Question.SHORT, Question.ESSAY, Question.CASE};
+    private static final String[] TYPE_KEYS = {Question.A1, Question.A2, Question.CASE};
     private static final String[] CAT_KEYS = {BoardFilter.CAT_UNANSWERED, BoardFilter.CAT_WRONG,
             BoardFilter.CAT_FAV, BoardFilter.CAT_ANSWERED};
     private static final String[] CAT_LABELS = {"未做的", "做错的", "收藏的", "已做的"};
@@ -112,7 +111,7 @@ public class BoardActivity extends Activity {
         cellGapPx = Math.max(minGap, (rowWidth - cellPx * 6) / 5);
 
         // 整页用一个 ListView 承载：筛选区作为不回收的头部，题号按「每行 6 题」分行复用，
-        // 题量再大（整章 620 题、全题库 1778 题）也只渲染屏幕内的行，滚动顺滑且能完整翻到最后一道。
+        // 题量再大（整章 277 题、全题库 847 题）也只渲染屏幕内的行，滚动顺滑且能完整翻到最后一道。
         listView = new ListView(this);
         listView.setBackgroundColor(UI.BG);
         listView.setDivider(new ColorDrawable(0));
@@ -717,7 +716,7 @@ public class BoardActivity extends Activity {
     }
 
     private static String typeLabel(String typeKey) {
-        return Question.labelOf(Question.codeOf(typeKey));
+        return Question.labelForType(typeKey);
     }
 
     private void confirmRedo() {

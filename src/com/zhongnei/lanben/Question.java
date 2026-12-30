@@ -1,6 +1,10 @@
 package com.zhongnei.lanben;
 
 public class Question {
+    /** A1 型题（单句型最佳选择题），作答逻辑与单选题一致。 */
+    public static final String A1 = "a1";
+    /** A2 型题（病例摘要型最佳选择题），作答逻辑与单选题一致。 */
+    public static final String A2 = "a2";
     public static final String BLANK = "blank";
     public static final String CASE = "case";
     public static final String ESSAY = "essay";
@@ -47,7 +51,7 @@ public class Question {
         this.type = str3;
         int iCodeOf = codeOf(str3);
         this.typeCode = iCodeOf;
-        this.typeLabel = labelOf(iCodeOf);
+        this.typeLabel = labelForType(str3);
         this.objective = iCodeOf == 0 || iCodeOf == 1 || iCodeOf == 2;
         this.stem = TextUtil.normalize(str4);
         this.options = TextUtil.normalizeAll(strArr);
@@ -69,7 +73,7 @@ public class Question {
     }
 
     public static int codeOf(String str) {
-        if (SINGLE.equals(str)) {
+        if (SINGLE.equals(str) || A1.equals(str) || A2.equals(str)) {
             return 0;
         }
         if (MULTI.equals(str)) {
@@ -93,10 +97,24 @@ public class Question {
         return CASE.equals(str) ? 7 : -1;
     }
 
+    /** 按题型字符串返回展示名称；A1 / A2 各自独立显示。 */
+    public static String labelForType(String type) {
+        if (A1.equals(type)) {
+            return "A1型题";
+        }
+        if (A2.equals(type)) {
+            return "A2型题";
+        }
+        if (CASE.equals(type)) {
+            return "病例分析题";
+        }
+        return labelOf(codeOf(type));
+    }
+
     public static String labelOf(int i) {
         switch (i) {
             case T_SINGLE:
-                return "单选题";
+                return "A1/A2型题";
             case 1:
                 return "多选题";
             case 2:
@@ -110,7 +128,7 @@ public class Question {
             case T_ESSAY:
                 return "问答题";
             case T_CASE:
-                return "病案分析";
+                return "病例分析题";
             default:
                 return "题目";
         }

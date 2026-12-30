@@ -3,6 +3,6 @@ package com.zhongnei.lanben;
 public final class BuildConfig {
     public static final String APPLICATION_ID = "com.zhongnei.lanben";
     public static final boolean DEBUG = false;
-    public static final int VERSION_CODE = 42;
-    public static final String VERSION_NAME = "1.1.40";
+    public static final int VERSION_CODE = 43;
+    public static final String VERSION_NAME = "1.1.41";
 }

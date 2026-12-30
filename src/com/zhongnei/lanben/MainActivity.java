@@ -45,11 +45,10 @@ public class MainActivity extends Activity {
     private TextView tvFavSub;
     private TextView tvUpdateStatus;
     private TextView tvWrongSub;
-    private static final String[] TYPE_KEYS = {Question.SINGLE, Question.MULTI, Question.JUDGE, Question.BLANK, Question.TERM, Question.SHORT, Question.ESSAY, Question.CASE};
-    private static final int[] TYPE_CODES = {0, 1, 2, 3, 4, 5, 6, 7};
-    private static final String[] TYPE_ICONS = {"单", "多", "判", "填", "名", "简", "问", "案"};
-    private static final String[] TYPE_HINTS = {"四选一 · 基础辨析", "可选择多个正确答案", "判断正误", "补全题干空缺", "解释核心概念", "简述要点与治法", "完整论述问题", "综合分析临床病案"};
-    private static final int[] TYPE_COLORS = {UI.ACCENT, UI.BLUE, UI.GOLD, UI.PRIMARY, UI.PRIMARY_SOFT, UI.BLUE, UI.GOLD, UI.PRIMARY};
+    private static final String[] TYPE_KEYS = {Question.A1, Question.A2, Question.CASE};
+    private static final String[] TYPE_ICONS = {"A1", "A2", "案"};
+    private static final String[] TYPE_HINTS = {"单句型最佳选择题 · 四选一", "病例摘要型最佳选择题 · 四选一", "综合病案分析 · 对照参考答案"};
+    private static final int[] TYPE_COLORS = {UI.ACCENT, UI.BLUE, UI.PRIMARY};
 
     @Override
     protected void onResume() {
@@ -178,13 +177,13 @@ public class MainActivity extends Activity {
         while (true) {
             String[] strArr = TYPE_KEYS;
             if (i < strArr.length) {
-                arrayList.add(new Sheet.Item(TYPE_ICONS[i], TYPE_COLORS[i], Question.labelOf(TYPE_CODES[i]), TYPE_HINTS[i], QuestionBank.getByType(strArr[i]).size() + " 题"));
+                arrayList.add(new Sheet.Item(TYPE_ICONS[i], TYPE_COLORS[i], Question.labelForType(strArr[i]), TYPE_HINTS[i], QuestionBank.getByType(strArr[i]).size() + " 题"));
                 i++;
             } else {
-                Sheet.list(this, "选择题型", "八种题型 · 选择后可答题或背题", arrayList, new Sheet.OnPick() {
+                Sheet.list(this, "选择题型", "A1 / A2 / 病例分析 · 选择后可答题或背题", arrayList, new Sheet.OnPick() {
                     @Override
                     public void onPick(int i2) {
-                        MainActivity.this.chooseTypeMode(MainActivity.TYPE_KEYS[i2], MainActivity.TYPE_CODES[i2]);
+                        MainActivity.this.chooseTypeMode(MainActivity.TYPE_KEYS[i2]);
                     }
                 });
                 return;
@@ -192,7 +191,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    public void chooseTypeMode(final String str, int i) {
+    public void chooseTypeMode(final String str) {
         int size = QuestionBank.getByType(str).size();
         if (size == 0) {
             toast("该题型暂无题目");
@@ -201,7 +200,7 @@ public class MainActivity extends Activity {
         ArrayList arrayList = new ArrayList();
         arrayList.add(new Sheet.Item("答", UI.ACCENT, "开始答题", "作答后查看解析", size + " 题"));
         arrayList.add(new Sheet.Item("背", UI.BLUE, "背题模式", "直接看答案与解析", size + " 题"));
-        Sheet.list(this, Question.labelOf(i), size + " 题 · 共两种练习方式", arrayList, new Sheet.OnPick() {
+        Sheet.list(this, Question.labelForType(str), size + " 题 · 共两种练习方式", arrayList, new Sheet.OnPick() {
             @Override
             public void onPick(int i2) {
                 if (i2 == 0) {
@@ -223,11 +222,11 @@ public class MainActivity extends Activity {
             String[] strArr = TYPE_KEYS;
             if (i < strArr.length) {
                 if (strArr[i].equals(str)) {
-                    return Question.labelOf(TYPE_CODES[i]);
+                    return Question.labelForType(strArr[i]);
                 }
                 i++;
             } else {
-                return "题型专项";
+                return "single".equals(str) ? "A1/A2型题" : "题型专项";
             }
         }
     }
@@ -240,6 +239,8 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
+        Store.pruneDeleted(this);
+        QuizSessionStore.pruneMissingQuestions(this);
         ScrollView scrollView = new ScrollView(this);
         scrollView.setBackgroundColor(UI.BG);
         scrollView.setFillViewport(true);
@@ -299,7 +300,7 @@ public class MainActivity extends Activity {
             }
         }), UI.weight(this, 1.0f, 10));
         this.tvFavSub = textViewArr2[0];
-        linearLayout.addView(featureCard("型", UI.BLUE, "按题型刷题", "八种题型 · 专项突破", null, new View.OnClickListener() {
+        linearLayout.addView(featureCard("型", UI.BLUE, "按题型刷题", "A1型题 · A2型题 · 病例分析题", null, new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 MainActivity.this.openTypePicker();
@@ -431,7 +432,7 @@ public class MainActivity extends Activity {
             length += strArr.length - 1;
         }
         FitTextView fitTextViewBody3 = UI.body(this, 11.5f, Color.rgb(186, 222, 204));
-        fitTextViewBody3.setText(QuestionBank.CHAPTERS.length + " 大类 · " + length + " 病种 · " + QuestionBank.size() + " 题 · 八种题型");
+        fitTextViewBody3.setText(QuestionBank.CHAPTERS.length + " 大类 · " + length + " 病种 · " + QuestionBank.size() + " 题 · A1 / A2 / 病例分析");
         fitTextViewBody3.setPadding(0, UI.dp(this, 10.0f), 0, 0);
         linearLayout.addView(fitTextViewBody3);
         LinearLayout linearLayout3 = new LinearLayout(this);

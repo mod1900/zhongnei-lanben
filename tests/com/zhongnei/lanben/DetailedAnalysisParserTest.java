@@ -27,10 +27,10 @@ public final class DetailedAnalysisParserTest {
         }
         check(actual != null, "真实详细解析必须完整加载");
         check(actual.equals(legacy), "优化解析器必须与旧算法逐条一致");
-        check(actual.size() == 1778, "详细解析数量");
-        for (int id = 1; id <= 1778; id++) {
-            String value = actual.get(id);
-            check(value != null && !value.isEmpty(), "详细解析缺失: " + id);
+        check(actual.size() == QuestionBank.size(), "详细解析数量与题库一致");
+        for (Question question : QuestionBank.getAll()) {
+            String value = actual.get(question.id);
+            check(value != null && !value.isEmpty(), "详细解析缺失: " + question.id);
         }
         verifyContentConsistency(actual);
         System.out.println("Detailed analysis parser tests passed (" + assertions + " assertions).");
@@ -46,40 +46,13 @@ public final class DetailedAnalysisParserTest {
             if (question.typeCode == Question.T_SINGLE) {
                 String header = "正确答案：" + (char) ('A' + question.answer)
                         + "「" + question.options[question.answer] + "」";
-                check(detail.contains(header), "单选详细解析答案错位: " + question.id);
+                check(detail.contains(header), "A1/A2 型题详细解析答案错位: " + question.id);
                 for (int i = 0; i < question.options.length; i++) {
                     String label = (char) ('A' + i) + "「" + question.options[i] + "」";
-                    check(detail.contains(label), "单选详细解析选项错位: " + question.id + "/" + i);
-                }
-            } else if (question.typeCode == Question.T_MULTI) {
-                StringBuilder header = new StringBuilder("正确答案：");
-                for (int i = 0; i < question.answers.length; i++) {
-                    if (i != 0) header.append('、');
-                    int index = question.answers[i];
-                    header.append((char) ('A' + index)).append('「')
-                            .append(question.options[index]).append('」');
-                }
-                check(detail.contains(header.toString()), "多选详细解析答案错位: " + question.id);
-                for (int i = 0; i < question.options.length; i++) {
-                    String label = (char) ('A' + i) + "「" + question.options[i] + "」";
-                    check(detail.contains(label), "多选详细解析选项错位: " + question.id + "/" + i);
-                }
-            } else if (question.typeCode == Question.T_JUDGE) {
-                check(detail.contains("正确答案：" + question.judgeAnswer),
-                        "判断详细解析答案错位: " + question.id);
-            } else if (question.typeCode == Question.T_BLANK) {
-                for (int i = 0; i < question.blanks.length; i++) {
-                    check(detail.contains("空" + (i + 1) + "：" + question.blanks[i]),
-                            "填空详细解析答案错位: " + question.id + "/" + i);
+                    check(detail.contains(label), "A1/A2 型题详细解析选项错位: " + question.id + "/" + i);
                 }
             }
         }
-        check(details.get(791).contains(QuestionBank.byId(791).stem)
-                && !details.get(791).contains("辨证应属其治法是"), "第 791 题详细解析同步");
-        check(details.get(792).contains(QuestionBank.byId(792).stem)
-                && !details.get(792).contains("辨证应属治疗方选"), "第 792 题详细解析同步");
-        check(details.get(1639).contains("D「越鞠丸合化积丸加减」")
-                && !details.get(1639).contains("D「十全大补丸」"), "第 1639 题详细解析同步");
     }
 
     private static void testEscapesAndValidation() throws Exception {
@@ -137,7 +110,7 @@ public final class DetailedAnalysisParserTest {
 
     private static void runOptimized(String path) throws Exception {
         try (Reader reader = new InputStreamReader(new FileInputStream(path), "UTF-8")) {
-            if (DetailedAnalysisParser.parse(reader, 1671) == null) {
+            if (DetailedAnalysisParser.parse(reader, QuestionBank.size()) == null) {
                 throw new AssertionError("Optimized parser failed");
             }
         }
@@ -145,7 +118,7 @@ public final class DetailedAnalysisParserTest {
 
     private static void runLegacy(String path) throws Exception {
         try (Reader reader = new InputStreamReader(new FileInputStream(path), "UTF-8")) {
-            if (legacyParse(reader, 1671) == null) {
+            if (legacyParse(reader, QuestionBank.size()) == null) {
                 throw new AssertionError("Legacy parser failed");
             }
         }

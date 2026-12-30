@@ -3,6 +3,7 @@ package com.zhongnei.lanben;
 import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -251,6 +252,49 @@ public final class Store {
             }
         }
         return i;
+    }
+
+    /**
+     * 题库按考试题型裁剪后，剔除已删除题目的作答 / 错题 / 收藏 / 斩题记录，
+     * 并按剩余集合重算全局统计，避免首页或答题卡出现无法对应的“幽灵题”。
+     */
+    public static void pruneDeleted(Context context) {
+        Set<String> done = doneSet(context);
+        Set<String> wrong = wrongSet(context);
+        Set<String> fav = favSet(context);
+        Set<String> mastered = masteredSet(context);
+        boolean changed = retainKnown(done);
+        changed |= retainKnown(wrong);
+        changed |= retainKnown(fav);
+        changed |= retainKnown(mastered);
+        if (!changed) {
+            return;
+        }
+        SharedPreferences.Editor editor = get(context).edit();
+        editor.putStringSet("done_set", copyOf(done));
+        editor.putStringSet("wrong_set", copyOf(wrong));
+        editor.putStringSet("fav_set", copyOf(fav));
+        editor.putStringSet("mastered_set", copyOf(mastered));
+        syncCounters(context, editor, done, wrong);
+        editor.apply();
+    }
+
+    private static boolean retainKnown(Set<String> set) {
+        boolean changed = false;
+        Iterator<String> it = set.iterator();
+        while (it.hasNext()) {
+            int id;
+            try {
+                id = Integer.parseInt(it.next());
+            } catch (NumberFormatException error) {
+                id = -1;
+            }
+            if (id <= 0 || QuestionBank.byId(id) == null) {
+                it.remove();
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     public static void clearAll(Context context) {

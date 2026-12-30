@@ -11,7 +11,7 @@ import java.util.Set;
 
 /** Pure-Java regression checks for the question bank and text normalization. */
 public final class CoreRegressionTest {
-    private static final String EXPECTED_DATA_SHA256 = "2289446e3920eab09dbcddf4e7773911c2b691b99325f4e504058be36d1c246b";
+    private static final String EXPECTED_DATA_SHA256 = "5af566504d9c32baeb351291bff6736ff15c914af4ca646dc36a241bcdfc6ee4";
     private static int assertions;
     private static final Set<String> ALLOWED_DISEASES = new HashSet<>(Arrays.asList(
             "胃痛", "呕吐", "呃逆", "腹痛", "泄泻", "痢疾", "便秘",
@@ -23,11 +23,11 @@ public final class CoreRegressionTest {
             "血证", "内伤发热", "虚劳", "瘿病", "消渴", "汗证", "积聚", "癌病"
     };
     private static final int[] DISEASE_COUNTS = {
-            86, 103, 83, 74, 91, 91, 92, 84, 89, 90, 83, 89, 153, 80, 91, 67, 90, 61, 88, 93
+            41, 45, 43, 34, 44, 35, 35, 42, 41, 43, 42, 31, 91, 42, 46, 30, 47, 23, 43, 49
     };
 
     public static void main(String[] args) throws Exception {
-        check(QuestionBank.size() == 1778, "题库总数应为 1778");
+        check(QuestionBank.size() == 847, "题库总数应为 847（仅保留 A1、A2 与病例分析题）");
         check(QuestionBank.CHAPTERS.length == 6, "大类数量");
         check(QuestionBank.SECTIONS.length == 6, "大类索引数量");
         int diseases = 0;
@@ -37,34 +37,43 @@ public final class CoreRegressionTest {
         check(diseases == 20, "病种数量应为 20");
         check(ALLOWED_DISEASES.size() == 20, "病种白名单数量");
 
-        int[] expectedTypeCounts = {1144, 105, 70, 114, 115, 84, 83, 63};
-        String[] types = {Question.SINGLE, Question.MULTI, Question.JUDGE, Question.BLANK,
-                Question.TERM, Question.SHORT, Question.ESSAY, Question.CASE};
+        int[] expectedTypeCounts = {405, 379, 63};
+        String[] types = {Question.A1, Question.A2, Question.CASE};
         for (int i = 0; i < types.length; i++) {
             check(QuestionBank.getByType(types[i]).size() == expectedTypeCounts[i],
                     "题型数量不匹配: " + types[i]);
         }
+        String[] removedTypes = {Question.SINGLE, Question.MULTI, Question.JUDGE, Question.BLANK,
+                Question.TERM, Question.SHORT, Question.ESSAY};
+        for (String removed : removedTypes) {
+            check(QuestionBank.getByType(removed).isEmpty(), "非考试题型应已删除: " + removed);
+        }
 
         List<Question> all = QuestionBank.getAll();
+        int previousId = 0;
         for (int i = 0; i < all.size(); i++) {
             Question question = all.get(i);
-            check(question.id == i + 1, "ID 必须连续且从 1 开始");
+            check(question.id > previousId, "ID 必须严格递增（保留原题号）");
+            previousId = question.id;
             check(QuestionBank.byId(question.id) == question, "ID 索引应返回同一对象");
             check(question.stem != null && !question.stem.isEmpty(), "题干不能为空: " + question.id);
             check(question.chapter != null && question.disease != null, "分类不能为空");
             check(ALLOWED_DISEASES.contains(question.disease), "发现范围外病种: " + question.id);
-            check(question.typeCode >= 0 && question.typeCode <= 7, "题型代码无效");
+            check(Question.A1.equals(question.type) || Question.A2.equals(question.type)
+                    || Question.CASE.equals(question.type), "只允许 A1 / A2 / 病例分析题: " + question.id);
             if (question.typeCode == Question.T_SINGLE) {
-                check(question.options.length == 4, "单选题应有四个选项");
+                check("A1型题".equals(question.typeLabel) || "A2型题".equals(question.typeLabel),
+                        "选择题题型徽章应为 A1型题 / A2型题: " + question.id);
+                check(question.options.length == 4, "A1/A2 型题应有四个选项");
                 check(question.answer >= 0 && question.answer < 4, "单选答案越界");
-            } else if (question.typeCode == Question.T_MULTI) {
-                check(question.options.length == 5, "多选题应有五个选项");
-                check(question.answersMask != 0, "多选答案不能为空");
-            } else if (question.typeCode == Question.T_JUDGE) {
-                check("√".equals(question.judgeAnswer) || "×".equals(question.judgeAnswer),
-                        "判断题答案无效");
+                check(question.analysis != null && !question.analysis.isEmpty(), "选择题不能缺少解析: " + question.id);
+            } else {
+                check("病例分析题".equals(question.typeLabel), "病例分析题徽章有误: " + question.id);
+                check(question.reference != null && !question.reference.isEmpty(), "病例分析题不能缺少参考答案: " + question.id);
             }
         }
+        check("A1型题".equals(Question.labelForType(Question.A1)) && "A2型题".equals(Question.labelForType(Question.A2))
+                && "病例分析题".equals(Question.labelForType(Question.CASE)), "题型展示名");
         check(QuestionBank.byId(0) == null && QuestionBank.byId(-1) == null
                 && QuestionBank.byId(1779) == null, "非法 ID 应返回 null");
 
@@ -84,20 +93,16 @@ public final class CoreRegressionTest {
         }
         check(diseaseTotal == all.size(), "病种计数总和应等于题库总数");
 
-        Question correctedTreatment = QuestionBank.byId(791);
-        Question correctedPrescription = QuestionBank.byId(792);
-        Question correctedOption = QuestionBank.byId(1639);
-        check(correctedTreatment.stem.endsWith("其治法是")
-                && !correctedTreatment.stem.contains("辨证应属其治法是"), "第 791 题题干粘连修复");
-        check(correctedPrescription.stem.endsWith("治疗方选")
-                && !correctedPrescription.stem.contains("辨证应属治疗方选"), "第 792 题题干粘连修复");
-        check("生脉地黄汤".equals(correctedOption.options[correctedOption.answer])
-                && "越鞠丸合化积丸加减".equals(correctedOption.options[3]), "第 1639 题选项修复");
+        // 第 791 / 792 / 1639 题在 A3 病例组题中，已随无关题型删除；其原题号不能被后续题目复用。
+        check(QuestionBank.byId(791) == null && QuestionBank.byId(792) == null
+                && QuestionBank.byId(1639) == null, "已删除题目的题号不应被重新占用");
+        check(QuestionBank.byId(1778) != null && Question.CASE.equals(QuestionBank.byId(1778).type),
+                "末尾病例分析题应保留原题号 1778");
 
-        Set<String> selected = new LinkedHashSet<>(Arrays.asList("1778", "bad", "2", "0", "42", "2"));
+        Set<String> selected = new LinkedHashSet<>(Arrays.asList("1778", "bad", "2", "0", "21", "2"));
         List<Question> collected = QuestionBank.collectByIds(selected);
         check(collected.size() == 3, "收藏/错题筛选应去重并忽略非法 ID");
-        check(collected.get(0).id == 2 && collected.get(1).id == 42
+        check(collected.get(0).id == 2 && collected.get(1).id == 21
                 && collected.get(2).id == 1778, "筛选结果应保持题库顺序");
         check(QuestionBank.collectByIds(null).isEmpty(), "null 集合应返回空列表");
         check(QuestionBank.collectByIds(new HashSet<String>()).isEmpty(), "空集合应返回空列表");

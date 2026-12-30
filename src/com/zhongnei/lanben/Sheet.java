@@ -584,7 +584,7 @@ public final class Sheet {
         private static String typeLabel(int i) {
             switch (i) {
                 case Question.T_SINGLE:
-                    return "单选";
+                    return "A1/2";
                 case 1:
                     return "多选";
                 case 2:
@@ -598,7 +598,7 @@ public final class Sheet {
                 case Question.T_ESSAY:
                     return "问答";
                 case Question.T_CASE:
-                    return "病案分析";
+                    return "病例分析";
                 default:
                     return "题目";
             }
